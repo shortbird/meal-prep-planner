@@ -37,9 +37,11 @@ Open the site and add it to the home screen: in Safari, Share → Add to Home Sc
 
 On plantoeat.com open the account menu, then My Account, then Export My Recipes, and choose .csv. In the app go to Recipes, then Import from Plan to Eat, and pick the file. You see every recipe before anything is added. Ingredients are matched to the built-in nutrition data, and the AI estimates the ones that don't match.
 
-## Meal rules
+## The plan
 
-Plans default to 2 people. Macros are shown per person, and the shopping list and prep cover everyone. Each breakfast, lunch and dinner aims for at least 30 g protein, at least 10 g fiber, and balanced carbs and fat (carbs 25–55% and fat 20–40% of calories). Every meal shows whether it meets these. The AI planner treats the rules as its top priority. As a low priority, it also tries to use up whole packages of what you buy.
+There's no calendar. Each week you pick breakfasts, a few bulk-prep meals (4 servings each by default) and snacks, and set how many servings to make of each. Staples are listed alongside. The shopping list and the bulk-prep instructions cover every serving on the plan. People (default 2) tells the AI planner how much to plan for.
+
+Each breakfast and meal serving aims for at least 30 g protein, at least 10 g fiber, and balanced carbs and fat (carbs 25–55% and fat 20–40% of calories). Every item shows its macros per serving and whether it meets these rules. The AI planner treats the rules as its top priority. As a low priority, it also tries to use up whole packages of what you buy.
 
 ## Backups
 

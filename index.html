@@ -65,11 +65,10 @@ label{font-size:14px;color:var(--muted);display:block}
 .macros .fb,.fb{color:light-dark(#2e7d32,#8fd694)}
 .ptetbl td,.ptetbl th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.ptetbl{border-collapse:collapse;width:100%}
 @media(max-width:560px){.targets{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.week{border-top:2px solid var(--sun2)}
-.day{display:grid;grid-template-columns:7.5em repeat(4,minmax(0,1fr));gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
-.dayh b{display:block;font-family:"Familjen Grotesk",sans-serif;font-size:18px}
-.dayh span{font-size:13px;color:var(--muted);display:block;line-height:1.35}.dayh span span{display:inline}
-.dm{height:5px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}.dm i{display:block;height:100%;background:#4caf50}.dm i.over{background:var(--tom)}
+.psec{margin:0 0 22px}.psech{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--sun2);padding-bottom:8px;margin-bottom:10px}.psech h2{margin:0;font-size:22px}.psech>div{flex:1 1 0;min-width:0}.psech>button{flex:none}
+.pitem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-bottom:8px}.pmain{min-height:0;width:100%}
+.stepper{display:flex;align-items:center;gap:6px}.stepper>button{min-height:40px;width:40px;padding:0;font-size:18px}.stepper span{display:flex;flex-direction:column;align-items:center;min-width:4.5em;line-height:1.1}.stepper b{font-size:18px}.stepper small{font-size:12px;color:var(--muted)}
+@media(max-width:560px){.pitem{grid-template-columns:minmax(0,1fr) auto}.pitem .pmain{grid-column:1/-1}}
 .cell{box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:3px;min-height:72px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-weight:500;line-height:1.25}
 .cell.empty{background:none;box-shadow:none;border-style:dashed;color:var(--muted)}
 .cell:not(.empty):hover,.rcard:hover{border-color:var(--sun2)}
@@ -78,7 +77,6 @@ label{font-size:14px;color:var(--muted);display:block}
 .cell .mc{font-size:13px;color:var(--muted)}
 .cell.quick{border-color:var(--cC)}
 .slothead{display:grid;grid-template-columns:7.5em repeat(4,minmax(0,1fr));gap:6px;font-size:13px;color:var(--muted);padding:8px 0 4px}
-@media(max-width:700px){.day{grid-template-columns:repeat(2,minmax(0,1fr))}.dayh{grid-column:1/-1}.slothead{display:none}}
 .chat{box-shadow:var(--shadow);background:var(--card);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;position:sticky;top:12px;max-height:calc(100vh - 24px)}
 @media(max-width:1000px){.chat{position:static;max-height:none}}
 .chat h2{font-size:22px;padding:16px 16px 0}
@@ -196,17 +194,16 @@ header{padding-top:max(clamp(20px,3vw,36px),env(safe-area-inset-top))}
     <div><label for="weekOf">Week of</label><input type="date" id="weekOf"></div>
     <div><label for="ppl">People</label><select id="ppl"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></div>
    </div>
-   <p class="rules">Macros are per person. Each breakfast, lunch and dinner aims for 30 g+ protein, 10 g+ fiber and balanced carbs and fat. Shopping and prep cover everyone.</p>
-      <div id="week" class="week"></div>
-   <p class="small" id="weekAvg" style="margin:10px 0 0"></p>
-   <div class="tools" style="margin-top:12px"><span class="muted small grow">Tap a slot to choose a recipe or change servings per person.</span><button id="clearWeek" class="ghost">Clear week</button></div>
+   <p class="rules">Pick this week’s breakfasts, a few bulk-prep meals and snacks. Macros are per serving; each breakfast and meal aims for 30 g+ protein, 10 g+ fiber and balanced carbs and fat. The shopping list and prep plan cover every serving listed.</p>
+   <div id="planLists"></div>
+   <div class="tools" style="margin-top:4px"><span class="grow"></span><button id="clearWeek" class="ghost">Clear plan</button></div>
    <div class="staples" id="staples"></div>
   </div>
   <aside class="chat">
    <h2>Plan with AI</h2>
    <div id="msgs" class="msgs" aria-live="polite"></div>
    <form class="chatform" id="chatForm">
-    <textarea id="chatIn" rows="2" placeholder="e.g. Plan the week from my recipes. Same lunch Mon–Fri, fish twice."></textarea>
+    <textarea id="chatIn" rows="2" placeholder="e.g. Pick 3 meals for this week, one with fish, plus an easy breakfast and snacks."></textarea>
     <div style="display:flex;flex-direction:column;gap:6px"><button class="pri" id="send" type="submit">Send</button><button type="button" id="stop" hidden>Stop</button></div>
    </form>
   </aside>
@@ -247,8 +244,6 @@ header{padding-top:max(clamp(20px,3vw,36px),env(safe-area-inset-top))}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=n=>Math.round(n||0);
-const DAYS=[['mon','Mon','Monday'],['tue','Tue','Tuesday'],['wed','Wed','Wednesday'],['thu','Thu','Thursday'],['fri','Fri','Friday'],['sat','Sat','Saturday'],['sun','Sun','Sunday']];
-const SLOTS=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snack']];
 const CATS=[['produce','Produce'],['meat','Meat & seafood'],['dairy','Dairy & eggs'],['grains','Grains, bread & pasta'],['canned','Canned & dry goods'],['frozen','Frozen'],['pantry','Pantry, oils & sauces'],['spice','Spices & seasonings'],['other','Other']];
 
 // Built-in ingredients, per 100 g (USDA FoodData Central values, rounded). cup = grams per US cup, each = grams per item, can = grams per can (drained where relevant)
@@ -373,7 +368,13 @@ function foodBy(k){if(!k)return null;const c=custom()[k];if(c)return {...(BMAP[k
 function allFoods(){const c=custom();const list=BUILT.map(f=>c[f.key]?{...f,...c[f.key],key:f.key}:f);for(const k in c)if(!BMAP[k])list.push({...c[k],key:k,alias:c[k].alias||[String(c[k].name||'').toLowerCase()]});return list}
 function todayStr(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function mondayStr(){const d=new Date();const off=(d.getDay()+6)%7;d.setDate(d.getDate()-off+(d.getDay()===0?7:0));return todayStr(d)}
-function plan(){const p=docs.plan||{};return {weekOf:p.weekOf||mondayStr(),people:Math.min(Math.max(Math.round(+p.people||2),1),8),days:p.days||{},staples:p.staples||[]}}
+const SECS=[['breakfasts','Breakfasts','breakfast'],['meals','Bulk-prep meals','meal'],['snacks','Snacks','snack']];
+function plan(){const p=docs.plan||{};const people=Math.min(Math.max(Math.round(+p.people||2),1),8);let b=p.breakfasts,m=p.meals,sn=p.snacks;
+ if(!b&&!m&&!sn&&p.days){b=[];m=[];sn=[];// convert an older day-by-day plan into lists
+  for(const d in p.days)for(const sl in p.days[d]){const e=p.days[d][sl];if(!e)continue;const arr=sl==='breakfast'?b:sl==='snack'?sn:m;
+   if(e.recipe){const x=arr.find(y=>y.recipe===e.recipe),n=Math.round((e.servings||1)*people);if(x)x.servings+=n;else arr.push({recipe:e.recipe,servings:n,...(e.sides?.length?{sides:e.sides}:{})})}
+   else if(e.items){const x=arr.find(y=>y.quick===e.quick);if(x)x.servings+=people;else arr.push({quick:e.quick,items:e.items,servings:people})}}}
+ return {weekOf:p.weekOf||mondayStr(),people,breakfasts:b||[],meals:m||[],snacks:sn||[],staples:p.staples||[]}}
 
 function gramsFor(qty,unit,food){qty=Number(qty);if(!(qty>0))return null;unit=normUnit(unit);const f=foodBy(food);
  if(unitG(unit))return qty*unitG(unit);
@@ -409,8 +410,7 @@ function mealCheck(m){if(!m||!(m.kcal>0))return [];const k=m.p*4+m.c*4+m.f*9||1,
  if(cp<RULE.c[0])out.push('carbs low');else if(cp>RULE.c[1])out.push('carbs high');if(fp<RULE.f[0])out.push('fat low');else if(fp>RULE.f[1])out.push('fat high');return out}
 function chkBadge(m){const c=mealCheck(m);return c.length?`<span class="chk miss">${esc(c.join(' · '))}</span>`:`<span class="chk ok">✓ meets meal goals</span>`}
 const unmatched=r=>(r.ingredients||[]).filter(i=>!foodBy(i.food)||!(i.grams>0)).length;
-function entryMac(e){if(!e)return Z();const t=Z();if(e.recipe){const r=docs[e.recipe];if(r)add(t,recServ(r),e.servings||1)}for(const it of [...(e.items||[]),...(e.sides||[])])add(t,mac(it.food,it.grams));return t}
-function dayMac(p,d){const t=Z();for(const [s] of SLOTS)add(t,entryMac(p.days[d]?.[s]));return t}
+function entryMac(e){if(!e)return Z();const t=Z();if(e.recipe){const r=docs[e.recipe];if(r)add(t,recServ(r))}for(const it of [...(e.items||[]),...(e.sides||[])])add(t,mac(it.food,it.grams));return t}
 function entryName(e){if(!e)return '';if(e.recipe)return docs[e.recipe]?.name||'Missing recipe';return e.quick||'Quick meal'}
 
 // ---------- storage (Supabase) ----------
@@ -479,24 +479,29 @@ const getSample=async()=>sb?AI:null;
 const aiErr=e=>({not_granted:'Join a household to use the AI.',sampling_disabled:'AI isn’t set up on the server yet — add the Gemini key in Supabase.',rate_limited:'You’ve hit a usage limit — try again a bit later.',invalid_json:'The AI reply came back garbled — try again.',refused:'The AI declined that request — try rewording it.',session_expired:'Please sign in again.',prompt_too_large:'Too much data for one request — try a smaller library or shorter chat.'})[e?.code]||'Something went wrong reaching the AI — try again.';
 
 
-// ---------- week ----------
-function sideTxt(e){return (e.sides||[]).length?' + '+e.sides.map(i=>(foodBy(i.food)?.name||i.food).split(',')[0].toLowerCase()).join(', '):''}
-function renderWeek(){const p=plan();
+// ---------- plan: breakfasts, bulk-prep meals, snacks, staples ----------
+function sideTxt(e){return (e.sides||[]).length?' + '+e.sides.map(i=>i.line||String(foodBy(i.food)?.name||i.food).split(',')[0].toLowerCase()).join(', '):''}
+const SEC_HINT={breakfasts:'Mornings for the week',meals:'Lunches and dinners you batch cook — usually 4 servings each',snacks:'Between meals'};
+function renderPlan(){const p=plan();
  $('weekOf').value=p.weekOf;$('ppl').value=String(p.people);
- let tot=Z(),nd=0;
- $('week').innerHTML=DAYS.map(([d,s,l])=>{const m=dayMac(p,d);if(m.kcal>0){add(tot,m);nd++}
-  return `<div class="day"><div class="dayh"><b>${l}</b><span>${m.kcal?`${R(m.kcal).toLocaleString()} kcal<br><span class="p">${R(m.p)}P</span> <span class="c">${R(m.c)}C</span> <span class="f">${R(m.f)}F</span> <span class="fb">${R(m.fib)} fiber</span>`:'Nothing planned'}</span></div>`+
-  SLOTS.map(([sl,sn])=>{const e=p.days[d]?.[sl];if(!e)return `<button class="cell empty" data-d="${d}" data-s="${sl}" aria-label="${l} ${sn}: add"><span class="sl">${sn}</span>+ Add</button>`;
-   const em=entryMac(e);return `<button class="cell ${e.items?'quick':''}" data-d="${d}" data-s="${sl}"><span class="sl">${sn}${e.recipe&&e.servings!==1?` · ×${e.servings}`:''}${e.items?' · quick':''}</span><span class="nm">${esc(entryName(e))}${e.sides?.length?`<span class="muted" style="font-weight:500">${esc(sideTxt(e))}</span>`:''}</span><span class="mc">${R(em.kcal)} kcal · ${R(em.p)}P · ${R(em.fib)} fiber</span>${sl!=='snack'?chkBadge(em):''}</button>`}).join('')+'</div>'}).join('');
- $('weekAvg').innerHTML=nd?`Daily average per person across ${nd} planned day${nd>1?'s':''}: ${R(tot.kcal/nd).toLocaleString()} kcal · <span class="p">${R(tot.p/nd)}g protein</span> · <span class="c">${R(tot.c/nd)}g carbs</span> · <span class="f">${R(tot.f/nd)}g fat</span> · <span class="fb">${R(tot.fib/nd)}g fiber</span>`:'Your week is empty. Ask the AI planner to build it, or tap a slot to add a recipe.';
+ $('planLists').innerHTML=SECS.map(([k,title,one])=>{const list=p[k];const tot=list.reduce((a,e)=>a+(+e.servings||0),0);
+  return `<section class="psec"><div class="psech"><div class="grow"><h2>${title}</h2><span class="muted small">${SEC_HINT[k]}${tot?` · <b>${tot}</b> serving${tot===1?'':'s'} ≈ ${+(tot/p.people).toFixed(1)} per person`:''}</span></div><button data-add="${k}">+ Add ${one}</button></div>
+  ${list.length?list.map((e,i)=>{const m=entryMac(e);return `<div class="pitem"><button class="cell pmain" data-k="${k}" data-i="${i}"><span class="nm">${esc(entryName(e))}${e.sides?.length?`<span class="muted" style="font-weight:500">${esc(sideTxt(e))}</span>`:''}${e.items?' <span class="tag">custom</span>':''}</span><span class="mc">Per serving: ${R(m.kcal)} kcal · <span class="p">${R(m.p)}g protein</span> · <span class="c">${R(m.c)}g carbs</span> · <span class="f">${R(m.f)}g fat</span> · <span class="fb">${R(m.fib)}g fiber</span></span>${k!=='snacks'?chkBadge(m):''}</button>
+   <div class="stepper"><button data-k="${k}" data-i="${i}" data-step="-1" aria-label="Fewer servings of ${esc(entryName(e))}">−</button><span><b>${e.servings}</b><small>servings</small></span><button data-k="${k}" data-i="${i}" data-step="1" aria-label="More servings of ${esc(entryName(e))}">+</button></div>
+   <button class="ghost" data-k="${k}" data-i="${i}" data-rm aria-label="Remove ${esc(entryName(e))}">✕</button></div>`}).join(''):`<p class="muted small" style="margin:4px 0 0">Nothing yet — add one, or ask the AI planner.</p>`}</section>`}).join('');
  const st=p.staples;
  $('staples').innerHTML=`<h3>Staples to keep on hand</h3><p class="muted small" style="margin:4px 0 0">For throw-together meals between prepped ones. They’re added to the shopping list. Ask the planner to suggest or change them.</p>`+(st.length?`<ul>${st.map((s,i)=>`<li>${esc(s.name)}${s.qty?` · ${esc(s.qty)}`:''}</li>`).join('')}</ul>`:`<p class="small" style="margin-top:8px">No staples yet.</p>`)+`<div class="tools" style="margin-top:10px"><button id="editStaples">Edit staples</button></div>`;
  $('editStaples').onclick=editStaples}
-$('week').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)pickSlot(b.dataset.d,b.dataset.s)});
+$('planLists').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.add){pickItem(b.dataset.add,null);return}
+ const k=b.dataset.k,i=+b.dataset.i;if(!k)return;const p=plan();const list=[...p[k]];
+ if(b.dataset.step){const n=Math.max((+list[i].servings||1)+(+b.dataset.step),1);list[i]={...list[i],servings:n};put('plan',{...p,[k]:list});return}
+ if(b.hasAttribute('data-rm')){undoPlan=JSON.parse(JSON.stringify(p));const nm=entryName(list[i]);list.splice(i,1);if(put('plan',{...p,[k]:list}))undoToast('Removed '+nm);return}
+ pickItem(k,i)});
 $('ppl').addEventListener('change',()=>{const p=plan();put('plan',{...p,people:+$('ppl').value||2})});
 $('weekOf').addEventListener('change',()=>{const p=plan();put('plan',{...p,weekOf:$('weekOf').value||mondayStr()})});
 let undoPlan=null;
-$('clearWeek').onclick=()=>{const p=plan();if(!Object.keys(p.days).length)return;undoPlan=JSON.parse(JSON.stringify(p));if(put('plan',{...p,days:{}}))undoToast('Week cleared')};
+$('clearWeek').onclick=()=>{const p=plan();if(!SECS.some(([k])=>p[k].length))return;undoPlan=JSON.parse(JSON.stringify(p));if(put('plan',{...p,breakfasts:[],meals:[],snacks:[]}))undoToast('Plan cleared')};
 function undoToast(msg){const el=$('toast');el.innerHTML=esc(msg)+' · <button id="undoB" style="min-height:32px;padding:0 10px;margin-left:6px">Undo</button>';el.classList.add('on');el.style.pointerEvents='auto';clearTimeout(tt);$('undoB').onclick=()=>{if(undoPlan)put('plan',undoPlan);undoPlan=null;el.classList.remove('on');el.style.pointerEvents='none'};tt=setTimeout(()=>{el.classList.remove('on');el.style.pointerEvents='none'},7000)}
 
 function itemLine(i){return i.line||`${R(i.grams)} g ${String(foodBy(i.food)?.name||i.food||'').split(',')[0].toLowerCase()}`}
@@ -504,28 +509,29 @@ function linesToItems(txt){return String(txt||'').split('\n').map(l=>l.trim()).f
 const itemsMac=its=>{const t=Z();for(const i of its||[])add(t,mac(i.food,i.grams));return t};
 const notCounted=its=>(its||[]).filter(i=>!foodBy(i.food)||!(i.grams>0));
 const slimItem=i=>({line:i.line,food:foodBy(i.food)?i.food:null,grams:i.grams>0?Math.round(i.grams):null});
-function pickSlot(d,sl){const p=plan(),cur=p.days[d]?.[sl];const rs=recipes();let sel=cur?.recipe||null,mode=cur?.items?'custom':'recipe';
- const dn=DAYS.find(x=>x[0]===d)[2],sn=SLOTS.find(x=>x[0]===sl)[1];
+function pickItem(k,idx){const p=plan(),cur=idx==null?null:p[k][idx];const rs=recipes();let sel=cur?.recipe||null,mode=cur?.items?'custom':'recipe';const sl=k==='snacks'?'snack':k;
+ const one=SECS.find(x=>x[0]===k)[2],head=(cur?'Edit ':'Add a ')+one;
  const draw=q=>{const list=rs.filter(r=>!q||(r.name+' '+(r.tags||[]).join(' ')).toLowerCase().includes(q.toLowerCase()));
   $('pk').innerHTML=list.length?list.map(r=>{const m=recServ(r);return `<button data-id="${esc(r._id)}" class="${r._id===sel?'sel':''}"><span>${esc(r.name)}</span><span class="muted small">${R(m.kcal)} kcal · ${R(m.p)}g P · ${R(m.fib)}g fiber / serving</span></button>`}).join(''):`<p class="muted">No recipes${q?' match':' yet — add some on the Recipes tab'}.</p>`};
- openDlg(`<div class="dlg"><div class="head"><h2>${dn} · ${sn}</h2><button class="ghost" id="dx" aria-label="Close">Close</button></div>
+ openDlg(`<div class="dlg"><div class="head"><h2>${esc(head)}</h2><button class="ghost" id="dx" aria-label="Close">Close</button></div>
  <div class="seg" role="tablist"><button type="button" data-m="recipe">From a recipe</button><button type="button" data-m="custom">Custom meal</button></div>
  <div id="mRec">
   <input type="search" id="pq" placeholder="Search recipes" aria-label="Search recipes"><div class="pick" id="pk"></div>
-  <div class="tools" style="margin:8px 0 0"><div class="sv"><label for="psv" style="margin:0">Servings per person</label><input id="psv" type="number" min="0.25" step="0.25" value="${cur?.recipe?cur.servings:1}"></div><span class="grow"></span><button type="button" id="pedit">Edit this recipe’s ingredients</button></div>
-  <label for="psd" style="margin-top:8px">Sides — one per line, per person (e.g. “1 cup raspberries”)</label><textarea id="psd" rows="3">${esc((cur?.sides||[]).map(itemLine).join('\n'))}</textarea>
+  <div class="tools" style="margin:8px 0 0"><span class="grow"></span><button type="button" id="pedit">Edit this recipe’s ingredients</button></div>
+  <label for="psd" style="margin-top:8px">Sides — one per line, per serving (e.g. “1 cup raspberries”)</label><textarea id="psd" rows="3">${esc((cur?.sides||[]).map(itemLine).join('\n'))}</textarea>
  </div>
  <div id="mCus">
   <label for="pcn">Name</label><input id="pcn" value="${esc(cur?.items?cur.quick:'')}" placeholder="e.g. Turkey wrap">
-  <label for="pci" style="margin-top:8px">Ingredients — one per line, per person</label><textarea id="pci" rows="7" placeholder="1 whole wheat tortilla&#10;4 oz deli turkey&#10;1 oz cheddar&#10;1 apple">${esc((cur?.items||[]).map(itemLine).join('\n'))}</textarea>
+  <label for="pci" style="margin-top:8px">Ingredients — one per line, per serving</label><textarea id="pci" rows="7" placeholder="1 whole wheat tortilla&#10;4 oz deli turkey&#10;1 oz cheddar&#10;1 apple">${esc((cur?.items||[]).map(itemLine).join('\n'))}</textarea>
  </div>
+ <div class="sv"><label for="psv" style="margin:0">Servings to make</label><input id="psv" type="number" min="1" step="1" inputmode="numeric" value="${cur?cur.servings:(k==='meals'?4:p.people)}" style="width:90px"></div>
  <div id="pmac"></div>
  <div class="tools" style="margin:0"><span class="grow small muted" id="pst"></span>${cur?'<button id="prm">Remove</button>':''}<button class="pri" id="pok">Save</button></div></div>`);
  const setMode=m=>{mode=m;$('mRec').hidden=m!=='recipe';$('mCus').hidden=m!=='custom';for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-selected',String(b.dataset.m===m));preview()};
- const build=()=>mode==='recipe'?{recipe:sel,servings:Math.max(+$('psv').value||1,0.25),sides:linesToItems($('psd').value)}:{quick:$('pcn').value.trim()||'Custom meal',items:linesToItems($('pci').value)};
+ const build=()=>{const servings=Math.max(Math.round(+$('psv').value||1),1);return mode==='recipe'?{recipe:sel,servings,sides:linesToItems($('psd').value)}:{quick:$('pcn').value.trim()||'Custom '+one,items:linesToItems($('pci').value),servings}};
  const preview=()=>{const e=build();if(mode==='recipe'&&!sel){$('pmac').innerHTML='<p class="small muted" style="margin:0">Pick a recipe.</p>';return}
   const m=entryMac(e),nc=notCounted([...(e.items||[]),...(e.sides||[])]);
-  $('pmac').innerHTML=`<div class="small muted">Per person</div>${macLine(m)}${sl!=='snack'?`<div style="margin-top:6px">${chkBadge(m)}</div>`:''}${nc.length?`<p class="warn" style="margin:6px 0 0">Not counted yet: ${nc.map(i=>esc(i.line)).join(', ')} — AI will estimate ${nc.length>1?'these':'this'} when you save.</p>`:''}`};
+  $('pmac').innerHTML=`<div class="small muted">Per serving</div>${macLine(m)}${sl!=='snack'?`<div style="margin-top:6px">${chkBadge(m)}</div>`:''}${nc.length?`<p class="warn" style="margin:6px 0 0">Not counted yet: ${nc.map(i=>esc(i.line)).join(', ')} — AI will estimate ${nc.length>1?'these':'this'} when you save.</p>`:''}`};
  draw('');setMode(mode);
  for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>setMode(b.dataset.m);
  $('pq').oninput=e=>draw(e.target.value);
@@ -533,14 +539,14 @@ function pickSlot(d,sl){const p=plan(),cur=p.days[d]?.[sl];const rs=recipes();le
  for(const id of ['psv','psd','pcn','pci'])$(id).oninput=preview;
  $('pedit').onclick=()=>{if(!sel){toast('Pick a recipe first');return}editRecipe(sel)};
  $('dx').onclick=closeDlg;
- if(cur)$('prm').onclick=()=>{const np=plan();const dd={...(np.days[d]||{})};delete dd[sl];put('plan',{...np,days:{...np.days,[d]:dd}});closeDlg()};
+ if(cur)$('prm').onclick=()=>{const np=plan();const list=[...np[k]];list.splice(idx,1);put('plan',{...np,[k]:list});closeDlg()};
  $('pok').onclick=async()=>{const e=build();
   if(mode==='recipe'&&!sel){toast('Pick a recipe first');return}
   if(mode==='custom'&&!e.items.length){toast('Add at least one ingredient');return}
   const all=[...(e.items||[]),...(e.sides||[])];
   if(notCounted(all).length){$('pok').disabled=true;$('pst').textContent='Estimating macros with AI…';try{await aiEstimate(all)}catch(err){toast(aiErr(err)+' Saved without those.')}}
-  const entry=mode==='recipe'?{recipe:sel,servings:e.servings,...(e.sides.length?{sides:e.sides.map(slimItem)}:{})}:{quick:e.quick.slice(0,80),items:e.items.map(slimItem)};
-  const np=plan();put('plan',{...np,days:{...np.days,[d]:{...(np.days[d]||{}),[sl]:entry}}});closeDlg()}}
+  const entry=mode==='recipe'?{recipe:sel,servings:e.servings,...(e.sides.length?{sides:e.sides.map(slimItem)}:{})}:{quick:e.quick.slice(0,80),items:e.items.map(slimItem),servings:e.servings};
+  const np=plan();const list=[...np[k]];if(idx==null)list.push(entry);else list[idx]=entry;put('plan',{...np,[k]:list});closeDlg()}}
 // Fill in food match and grams for ingredients the nutrition list doesn't cover, using AI. Mutates the items; adds AI foods to the database.
 async function aiEstimate(list,prog){const need=[],seen=new Map(),kf=i=>`${i.qty}|${i.unit}|${String(i.name||i.line||'').toLowerCase()}`;
  for(const i of list)if((i.name||i.line)&&(!foodBy(i.food)||!(i.grams>0))){const k=kf(i);if(!seen.has(k)){seen.set(k,need.length);need.push(i)}}
@@ -562,31 +568,32 @@ function editStaples(){const p=plan();openDlg(`<div class="dlg"><div class="head
 // ---------- chat ----------
 let chatCtl=null,pending=null;
 function renderChat(){const msgs=docs.chat?.msgs||[];const box=$('msgs');
- const html=(msgs.length?'':`<div class="msg assistant">Tell me how you like to eat — for example “3 meals and a snack, same breakfast every day, fish twice.” I’ll build the week from your recipe library with every meal at 30 g+ protein, 10 g+ fiber and balanced carbs and fat, suggest new recipes if it’s thin, and try to use up whole packages of what you buy.</div>`)
+ const html=(msgs.length?'':`<div class="msg assistant">Tell me what you’re in the mood for — for example “3 meals this week, one with fish, an easy breakfast and a couple of snacks.” I’ll pick breakfasts, bulk-prep meals (4 servings each) and snacks from your recipe library with every breakfast and meal at 30 g+ protein, 10 g+ fiber and balanced carbs and fat, suggest new recipes if it’s thin, and try to use up whole packages of what you buy.</div>`)
  +msgs.map(m=>`<div class="msg ${m.role}">${esc(m.text)}${m.note?`<span class="note">${esc(m.note)}</span>`:''}</div>`).join('')+(pending?`<div class="msg user">${esc(pending.text)}</div><div class="msg assistant" id="thinking">${esc(pending.status)}</div>`:'');
  if(box.dataset.h!==html){box.innerHTML=html;box.dataset.h=html;box.scrollTop=box.scrollHeight}}
 function libText(){const rs=recipes();return rs.length?rs.map(r=>{const m=recServ(r);const ck=mealCheck(m);return `${r._id} | ${r.name} | serves ${r.servings} | per serving ${R(m.kcal)} kcal P${R(m.p)} C${R(m.c)} F${R(m.f)} fiber${R(m.fib)}${ck.length?' (misses: '+ck.join(', ')+')':''} | ${(r.tags||[]).join(', ')}`}).join('\n'):'(library is empty)'}
 function foodText(){return allFoods().filter(f=>f.key!=='water').map(f=>`${f.key}: ${f.name} (${R(f.kcal)}/${f.p}/${f.c}/${f.f}/${f.fib||0})`).join('\n')}
-function planText(p){return DAYS.map(([d,s])=>{const m=dayMac(p,d);return `${d}: `+SLOTS.map(([sl])=>{const e=p.days[d]?.[sl];if(!e)return `${sl}=empty`;const em=entryMac(e),ck=sl==='snack'?[]:mealCheck(em),mm=` [${R(em.kcal)} kcal P${R(em.p)} C${R(em.c)} F${R(em.f)} fiber${R(em.fib)}${ck.length?' MISSES: '+ck.join(', '):''}]`;if(e.recipe)return `${sl}=${JSON.stringify({recipe:e.recipe,servings:e.servings,...(e.sides?.length?{sides:e.sides}:{})})} "${entryName(e)}"${mm}`;return `${sl}=${JSON.stringify({quick:e.quick,items:e.items})}${mm}`}).join('; ')+` | day total per person ${R(m.kcal)} kcal P${R(m.p)} C${R(m.c)} F${R(m.f)} fiber${R(m.fib)}`}).join('\n')}
+function planText(p){const js=e=>JSON.stringify(e.recipe?{recipe:e.recipe,servings:e.servings,...(e.sides?.length?{sides:e.sides.map(i=>({food:i.food,grams:i.grams}))}:{})}:{quick:e.quick,servings:e.servings,items:(e.items||[]).map(i=>({food:i.food,grams:i.grams,...(i.food?{}:{text:i.line})}))});
+ return SECS.map(([k])=>`${k}:\n`+(p[k].length?p[k].map(e=>{const m=entryMac(e),ck=k==='snacks'?[]:mealCheck(m);return `  ${js(e)} "${entryName(e)}" [per serving ${R(m.kcal)} kcal P${R(m.p)} C${R(m.c)} F${R(m.f)} fiber${R(m.fib)}${ck.length?' MISSES: '+ck.join(', '):''}]`}).join('\n'):'  (none)')).join('\n')}
 function shopTotalsText(){const {groups}=shopData();const rows=[];for(const c in groups)for(const it of groups[c])if(it.g&&c!=='pantry_check')rows.push(`${it.name}: ${it.amt}`);return rows.join('\n')||'(nothing yet)'}
 const RULES=`You are the meal-planning assistant inside a meal prep app for a household. They batch-cook on the weekend and eat from the plan all week. You change the app's data by replying with ONLY one JSON object:
 {"reply": string, "plan": PLAN or null, "staples": [{"name":string,"qty":string,"food":food key or null}] or null, "newRecipes": [RECIPE] or null}
 Rules:
 - reply: plain text, under 130 words, no markdown. Say what you changed and how the meals stack up against the meal rules, or answer the question.
-- plan: null if unchanged; otherwise the WHOLE week {"mon":{"breakfast":ENTRY|null,"lunch":ENTRY|null,"dinner":ENTRY|null,"snack":ENTRY|null},"tue":{...},...,"sun":{...}}.
-- The plan feeds PEOPLE people who all eat the same meals. ENTRY servings and grams are PER PERSON; the app multiplies by the number of people for shopping and prep.
-- ENTRY is {"recipe": recipe id, "servings": servings per person in steps of 0.25, "sides": optional [{"food": food key, "grams": per person}]} or, for a no-cook throw-together meal from staples, {"quick": short title, "items":[{"food": food key, "grams": per person}]}.
-- MEAL RULES (highest priority): every breakfast, lunch and dinner must give each person at least 30 g protein and at least 10 g fiber, with balanced carbs and fat (carbs 25–55% and fat 20–40% of the meal's calories). Snacks are flexible. Fix a recipe that falls short with servings or simple sides (e.g. raspberries, chia, ground flax, edamame, black beans, broccoli, Greek yogurt, egg whites), or a better recipe. The app shows each meal's exact macros and which rules it misses — use those numbers and fix every miss you can.
+- plan: null if unchanged; otherwise all three lists {"breakfasts":[ENTRY],"meals":[ENTRY],"snacks":[ENTRY]}. There is no calendar: the household picks breakfasts, a few bulk-prep meals (their lunches and dinners) and snacks for the week, and eats from them as they like.
+- ENTRY is {"recipe": recipe id, "servings": whole number of servings to make, "sides": optional [{"food": food key, "grams": per serving}]} or, for a no-cook option from staples, {"quick": short title, "servings": n, "items":[{"food": food key, "grams": per serving}]}.
+- Amounts: the household is PEOPLE people. Bulk-prep meals are 4 servings each unless the person says otherwise; pick as many as they ask for (default 3). Breakfasts: enough servings across all breakfast entries for PEOPLE × 7 mornings unless told otherwise. Snacks: about PEOPLE × 5 servings in total unless told otherwise.
+- MEAL RULES (highest priority): every serving of a breakfast or meal must have at least 30 g protein and at least 10 g fiber, with balanced carbs and fat (carbs 25–55% and fat 20–40% of calories). Snacks are flexible. Fix a recipe that falls short with simple sides (e.g. raspberries, chia, ground flax, edamame, black beans, broccoli, Greek yogurt, egg whites) or a better recipe. The app shows each item's exact macros per serving and which rules it misses — use those numbers and fix every miss you can.
 - Calories: only aim at a calorie or macro total if the person asks for one; otherwise keep portions normal for an adult.
 - Use only recipe ids from the library (or the tempId of one of your newRecipes) and only food keys from the food list.
-- Make it batch-friendly: repeat recipes across days so each is cooked once in the weekend session; 2–4 different cooked recipes a week is typical. Cooked food keeps about 4 days, so for Fri–Sun prefer freezer-friendly recipes, a second mini-prep, or quick meals.
+- Make it batch-friendly: everything with a recipe is cooked in one weekend session. Cooked food keeps about 4 days, so favour at least one freezer-friendly meal whose portions can be frozen for later in the week.
 - Use up what they buy (low priority — never at the cost of meal quality, variety the person asked for, or the meal rules): groceries come in packages (a dozen eggs, a 5 oz bag of spinach, a bunch of cilantro, a can, a tub of yogurt, a pound of meat). Look at SHOPPING TOTALS and, when it's easy, pick or adjust recipes, sides and quick meals so partly used packages get used up — e.g. if one recipe uses 4 eggs, add egg dishes that use the rest of the dozen — and say briefly in reply what you did.
 - newRecipes: only when the library lacks what's needed or the person asks. RECIPE = {"tempId":"new1","name":string,"servings":n,"tags":[string],"ingredients":[{"name":string,"qty":number,"unit":"g|kg|oz|lb|ml|tsp|tbsp|cup|each|can","food":food key or null,"grams":number}],"steps":[string]}. New recipes must meet the meal rules per serving. Give realistic raw weights in grams for every ingredient. Steps should be clear and include temperatures and times.
 - staples: null if unchanged; else the whole list of fridge/pantry staples for quick meals, each with a shopping quantity like "1 dozen" or "2 lb".`;
 async function sendChat(text){if(!canWrite())return;const sample=await getSample();if(!sample){toast('AI isn’t available in this view');return}
  const p=plan();const msgs=(docs.chat?.msgs||[]).slice(-12);
  const turns=msgs.map(m=>({role:m.role,content:m.role==='user'?m.text:(m.text+(m.note?'\n['+m.note+']':''))}));while(turns.length&&turns[0].role!=='user')turns.shift();
- const ctx=`${RULES}\n\nTODAY: ${todayStr()} · WEEK OF: ${p.weekOf}\nPEOPLE: ${p.people} (all macros below are per person)\n\nRECIPE LIBRARY (id | name | serves | macros per serving | tags):\n${libText()}\n\nCURRENT PLAN (exact macros per person):\n${planText(p)}\n\nSHOPPING TOTALS for the current plan, all people (amounts to buy):\n${shopTotalsText()}\n\nSTAPLES: ${p.staples.map(s=>s.name+(s.qty?' ('+s.qty+')':'')).join('; ')||'none'}\n\nFOOD KEYS (key: name (kcal/P/C/F/fiber per 100 g)):\n${foodText()}\n\nMESSAGE FROM THE PERSON:\n${text}`;
+ const ctx=`${RULES}\n\nTODAY: ${todayStr()} · WEEK OF: ${p.weekOf}\nPEOPLE: ${p.people} (macros below are per serving)\n\nRECIPE LIBRARY (id | name | serves | macros per serving | tags):\n${libText()}\n\nCURRENT PLAN (exact macros per serving):\n${planText(p)}\n\nSHOPPING TOTALS for the current plan, all people (amounts to buy):\n${shopTotalsText()}\n\nSTAPLES: ${p.staples.map(s=>s.name+(s.qty?' ('+s.qty+')':'')).join('; ')||'none'}\n\nFOOD KEYS (key: name (kcal/P/C/F/fiber per 100 g)):\n${foodText()}\n\nMESSAGE FROM THE PERSON:\n${text}`;
  turns.push({role:'user',content:ctx});
  pending={text,status:'Thinking…'};renderChat();$('send').disabled=true;$('stop').hidden=false;chatCtl=new AbortController();
  let out;try{out=await sample.json(turns,{cache:false,signal:chatCtl.signal,onText:()=>{if(pending&&pending.status!=='Writing your plan…'){pending.status='Writing your plan…';renderChat()}}})}
@@ -602,13 +609,14 @@ const newId=()=>'r_'+Date.now().toString(36)+Math.random().toString(36).slice(2,
 const cleanItems=a=>Array.isArray(a)?a.filter(i=>foodBy(i?.food)&&Number(i.grams)>0).slice(0,6).map(i=>({food:i.food,grams:Math.round(Number(i.grams))})):[];
 function applyAI(o){const notes=[];const p=plan();const np={...p};const tmp={};
  if(Array.isArray(o.newRecipes))for(const r of o.newRecipes){if(!r?.name)continue;const id=newId();tmp[r.tempId||r.name]=id;put(id,{name:String(r.name).slice(0,120),servings:Math.max(Number(r.servings)||1,1),tags:[...(r.tags||[]).map(String).slice(0,6),'AI suggested'],ingredients:(r.ingredients||[]).map(cleanIng),steps:(r.steps||[]).map(String),created:Date.now()});notes.push('Added recipe: '+r.name)}
- if(o.plan&&typeof o.plan==='object'){const days={};let n=0;for(const [d] of DAYS){const src=o.plan[d]||{};const dd={};for(const [sl] of SLOTS){const e=src[sl];if(!e)continue;
-   if(e.recipe){const id=docs[e.recipe]?e.recipe:tmp[e.recipe];if(id){dd[sl]={recipe:id,servings:Math.min(Math.max(Math.round((Number(e.servings)||1)*4)/4,0.25),8)};const sd=cleanItems(e.sides);if(sd.length)dd[sl].sides=sd;n++}}
-   else if(Array.isArray(e.items)){const items=cleanItems(e.items);if(items.length){dd[sl]={quick:String(e.quick||'Quick meal').slice(0,80),items};n++}}}
-   if(Object.keys(dd).length)days[d]=dd}
-  np.days=days;notes.push(`Plan updated (${n} meals)`)}
+ if(o.plan&&typeof o.plan==='object'){let n=0;
+  const parse=a=>(Array.isArray(a)?a:[]).map(e=>{const sv=Math.min(Math.max(Math.round(Number(e?.servings)||4),1),60);
+   if(e?.recipe){const id=docs[e.recipe]?e.recipe:tmp[e.recipe];if(!id)return null;const x={recipe:id,servings:sv};const sd=cleanItems(e.sides);if(sd.length)x.sides=sd;return x}
+   if(Array.isArray(e?.items)){const it=cleanItems(e.items);return it.length?{quick:String(e.quick||'Quick option').slice(0,80),items:it,servings:sv}:null}return null}).filter(Boolean);
+  for(const [k] of SECS)if(k in o.plan){np[k]=parse(o.plan[k]);n+=np[k].length}
+  notes.push(`Plan updated (${n} item${n===1?'':'s'})`)}
  if(Array.isArray(o.staples)){np.staples=o.staples.filter(s=>s?.name).map(s=>({name:String(s.name).slice(0,80),qty:String(s.qty||'').slice(0,40),food:foodBy(s.food)?s.food:matchFood(s.name)}));notes.push('Staples updated')}
- if(np.days!==p.days||np.staples!==p.staples){undoPlan=JSON.parse(JSON.stringify(p));put('plan',np)}
+ if(SECS.some(([k])=>np[k]!==p[k])||np.staples!==p.staples){undoPlan=JSON.parse(JSON.stringify(p));put('plan',np)}
  return notes.join(' · ')}
 
 // ---------- recipes ----------
@@ -637,7 +645,7 @@ function editRecipe(id,draft,target){const r=draft||(id?JSON.parse(JSON.stringif
  $('eadd').onclick=()=>{ed.r.ingredients.push({name:'',qty:1,unit:'g',food:null,grams:null});drawRows();drawEMac()};
  $('epa').onclick=()=>{for(const l of $('epaste').value.split('\n')){const x=parseLine(l);if(x)ed.r.ingredients.push(x)}$('epaste').value='';drawRows();drawEMac()};
  $('eai').onclick=estimateUnmatched;
- if(id)$('edel').onclick=()=>{const used=DAYS.some(([d])=>SLOTS.some(([s])=>plan().days[d]?.[s]?.recipe===id));openDlg(`<div class="dlg"><h2>Delete “${esc(docs[id].name)}”?</h2><p>${used?'It’s in this week’s plan and will be removed from those slots.':'This can’t be undone.'}</p><div class="tools"><span class="grow"></span><button id="dn">Keep it</button><button class="pri" id="dy">Delete</button></div></div>`);$('dn').onclick=()=>editRecipe(id);$('dy').onclick=()=>{if(used){const p=plan();const days={};for(const d in p.days){days[d]={};for(const s in p.days[d])if(p.days[d][s]?.recipe!==id)days[d][s]=p.days[d][s]}put('plan',{...p,days})}del(id);closeDlg()}};
+ if(id)$('edel').onclick=()=>{const used=SECS.some(([k])=>plan()[k].some(e=>e.recipe===id));openDlg(`<div class="dlg"><h2>Delete “${esc(docs[id].name)}”?</h2><p>${used?'It’s in this week’s plan and will be removed from it.':'This can’t be undone.'}</p><div class="tools"><span class="grow"></span><button id="dn">Keep it</button><button class="pri" id="dy">Delete</button></div></div>`);$('dn').onclick=()=>editRecipe(id);$('dy').onclick=()=>{if(used){const p=plan();const np={...p};for(const [k] of SECS)np[k]=p[k].filter(e=>e.recipe!==id);put('plan',np)}del(id);closeDlg()}};
  $('esave').onclick=async()=>{const r=ed.r;r.name=$('en').value.trim();if(!r.name){toast('Give the recipe a name');$('en').focus();return}r.servings=Math.max(+$('es').value||1,1);r.tags=$('et').value.split(',').map(s=>s.trim()).filter(Boolean);r.steps=$('est').value.split('\n').map(s=>s.trim()).filter(Boolean);r.ingredients=r.ingredients.filter(i=>i.name.trim()||i.food);r.updated=Date.now();
   if(unmatched(r)){const b=$('esave');b.disabled=true;b.textContent='Estimating macros…';try{await aiEstimate(r.ingredients)}catch(e){toast(aiErr(e)+' Saved without those ingredients counted.')}if(!document.getElementById('esave'))return}
   const nid=ed.id||newId();if(put(nid,r)){closeDlg();toast('Recipe saved')}}}
@@ -755,11 +763,10 @@ function addStarters(){if(!canWrite())return;for(const [name,servings,tags,ings,
 
 // ---------- shopping ----------
 function planUse(){const p=plan();const use={},quick=[];
- for(const [d,,dn] of DAYS)for(const [sl,sn] of SLOTS){const e=p.days[d]?.[sl];if(!e)continue;
-  const when=`${dn.slice(0,3)} ${sn.toLowerCase()}`;
-  if(e.recipe&&docs[e.recipe]){(use[e.recipe]||(use[e.recipe]={servings:0,when:[]})).servings+=(e.servings||1)*p.people;use[e.recipe].when.push(when+(e.servings!==1?' ×'+e.servings+' each':''))}
-  if(e.items)quick.push({...e,items:e.items.map(i=>({...i,grams:i.grams*p.people})),when});
-  if(e.recipe&&e.sides?.length)quick.push({quick:'Sides with '+(docs[e.recipe]?.name||'a meal'),side:true,items:e.sides.map(i=>({...i,grams:i.grams*p.people})),when})}
+ for(const [k,,one] of SECS)for(const e of p[k]){const n=Math.max(Math.round(+e.servings||1),1);const when=`${one} ×${n}`;
+  if(e.recipe&&docs[e.recipe]){(use[e.recipe]||(use[e.recipe]={servings:0,when:[]})).servings+=n;use[e.recipe].when.push(when)}
+  if(e.items)quick.push({...e,n,items:e.items.map(i=>({...i,grams:(i.grams||0)*n})),when});
+  if(e.recipe&&e.sides?.length)quick.push({quick:'Sides with '+(docs[e.recipe]?.name||'a meal'),side:true,n,items:e.sides.map(i=>({...i,grams:(i.grams||0)*n})),when})}
  return {use,quick}}
 const COUNT=new Set(['egg','avocado','banana','apple','onion','bell_pepper','tomato','sweet_potato','potato','carrot','zucchini','cucumber','lemon_juice','lime_juice','tortilla','corn_tortilla','cauliflower','romaine','cabbage','bread']);
 function fmtAmt(f,g){if(f?.can&&g>=f.can*0.6)return `${Math.ceil(g/f.can-0.15)} can${Math.ceil(g/f.can-0.15)>1?'s':''}`;
@@ -769,12 +776,12 @@ function fmtAmt(f,g){if(f?.can&&g>=f.can*0.6)return `${Math.ceil(g/f.can-0.15)} 
 function shopData(){const {use,quick}=planUse();const map={};
  const addI=(k,name,food,g,txt,src)=>{const it=map[k]||(map[k]={name,food,g:0,txt:[],src:new Set()});if(g)it.g+=g;else if(txt)it.txt.push(txt);it.src.add(src)};
  for(const id in use){const r=docs[id],mult=use[id].servings/Math.max(r.servings,1);for(const i of r.ingredients||[]){if(i.food==='water')continue;const f=foodBy(i.food);const k=f?f.key:'n:'+i.name.toLowerCase();addI(k,f?f.name:i.name,f?.key,i.grams>0?i.grams*mult:0,`${Math.round(i.qty*mult*100)/100} ${i.unit}`,r.name)}}
- const ppl=plan().people;for(const q of quick)for(const it of q.items){const f=foodBy(it.food),src=q.side?'sides':q.quick;if(f&&it.grams>0)addI(f.key,f.name,f.key,it.grams,'',src);else if(it.line)addI('n:'+it.line.toLowerCase(),it.line,null,0,ppl>1?'×'+ppl:'1',src)}
+ for(const q of quick)for(const it of q.items){const f=foodBy(it.food),src=q.side?'sides':q.quick;if(f&&it.grams>0)addI(f.key,f.name,f.key,it.grams,'',src);else if(it.line)addI('n:'+it.line.toLowerCase(),it.line,null,0,'×'+q.n,src)}
  const groups={};for(const k in map){const it=map[k],f=foodBy(it.food);const cat=f?(['spice'].includes(f.cat)||(f.cat==='pantry'&&['olive_oil','soy_sauce','vinegar','salt','honey','sugar','cornstarch','flour','mustard','hot_sauce','maple'].includes(f.key))?'pantry_check':f.cat):'other';(groups[cat]||(groups[cat]=[])).push({k,...it,amt:it.g?fmtAmt(f,it.g):it.txt.join(' + '),src:[...it.src]})}
  return {groups,staples:plan().staples,n:Object.keys(use).length+quick.length}}
 function renderShop(){const p=plan(),{groups,staples,n}=shopData();const ch=docs.checks?.week===p.weekOf?docs.checks.items||{}:{};
- $('shopNote').textContent=n?`For the week of ${new Date(p.weekOf+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric'})}, for ${p.people} ${p.people>1?'people':'person'}: everything in the planned recipes at their batch sizes, plus sides and your staples. Tick things off as you shop or if you already have them.`:'';
- if(!n&&!staples.length){$('shop').innerHTML=`<div class="empty-state"><h2>Nothing to buy yet</h2><p>Plan some meals and the list builds itself, combining the same ingredient across recipes.</p></div>`;return}
+ $('shopNote').textContent=n?`For the week of ${new Date(p.weekOf+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric'})}: everything in the planned recipes at their batch sizes, plus sides and your staples. Tick things off as you shop or if you already have them.`:'';
+ if(!n&&!staples.length){$('shop').innerHTML=`<div class="empty-state"><h2>Nothing to buy yet</h2><p>Add breakfasts, meals and snacks to the plan and the list builds itself, combining the same ingredient across recipes.</p></div>`;return}
  const order=[...CATS.map(c=>c[0]).filter(c=>c!=='spice'&&c!=='other'),'other','pantry_check'];const lab={...Object.fromEntries(CATS),pantry_check:'Pantry — check you have'};
  const item=(k,nm,amt,sub)=>`<label class="item ${ch[k]?'done':''}"><input type="checkbox" data-k="${esc(k)}"${ch[k]?' checked':''}><span class="nm">${esc(nm)}${sub?`<span class="for">${esc(sub)}</span>`:''}</span><span class="amt">${esc(amt)}</span></label>`;
  $('shop').innerHTML=`<div class="shop">${order.filter(c=>groups[c]).map(c=>`<div class="aisle"><h3>${lab[c]}</h3>${groups[c].sort((a,b)=>a.name.localeCompare(b.name)).map(it=>item(it.k,it.name,it.amt,it.src.join(', '))).join('')}</div>`).join('')}${staples.length?`<div class="aisle"><h3>Staples to keep on hand</h3>${staples.map(s=>item('s:'+s.name.toLowerCase(),s.name,s.qty||'')).join('')}</div>`:''}</div>`}
@@ -788,9 +795,9 @@ function planSig(){const {use,quick}=planUse();return JSON.stringify([Object.key
 let prepCtl=null,prepBusy='';
 async function genPrep(){if(!canWrite())return;const {use,quick}=planUse();if(!Object.keys(use).length){toast('Plan some recipes first');return}
  const sample=await getSample();if(!sample){toast('AI isn’t available in this view');return}
- const recs=Object.keys(use).map(id=>{const r=docs[id],m=use[id].servings/Math.max(r.servings,1);return `## ${r.name} — make ${use[id].servings} servings (${Math.round(m*100)/100}× the recipe)\nIngredients at batch size: ${(r.ingredients||[]).map(i=>`${Math.round(i.qty*m*100)/100} ${i.unit} ${i.name}${i.grams?` (${R(i.grams*m)} g)`:''}`).join('; ')}\nOriginal steps: ${(r.steps||[]).map((s,n)=>`${n+1}. ${s}`).join(' ')}\nEaten: ${use[id].when.join(', ')}`}).join('\n\n');
+ const recs=Object.keys(use).map(id=>{const r=docs[id],m=use[id].servings/Math.max(r.servings,1);return `## ${r.name} — make ${use[id].servings} servings (${Math.round(m*100)/100}× the recipe)\nIngredients at batch size: ${(r.ingredients||[]).map(i=>`${Math.round(i.qty*m*100)/100} ${i.unit} ${i.name}${i.grams?` (${R(i.grams*m)} g)`:''}`).join('; ')}\nOriginal steps: ${(r.steps||[]).map((s,n)=>`${n+1}. ${s}`).join(' ')}\nFor: ${use[id].when.join(', ')}`}).join('\n\n');
  const qs=quick.length?quick.filter(q=>!q.side).map(q=>`${q.when}: ${q.quick} (${q.items.map(i=>(foodBy(i.food)?.name||i.food)+' '+i.grams+' g').join(', ')})`).join('\n'):'none';
- const prompt=`Write a weekend bulk meal-prep session that cooks every recipe below at once, at the batch sizes given, as ONE combined, efficient set of instructions. Work like a line cook: preheat first; start the longest and hands-off cooks early (oven, grains, simmering); group all shared chopping together and give totals with the split (e.g. "Dice 3 onions: 2 for X, 1 for Y"); run oven and stovetop in parallel and use waiting time for the next task; clean as you go; finish with cooling, portioning into containers by day, and labelling. Note anything to keep separate or freeze (meals eaten 4+ days after prep day should go in the freezer and move to the fridge the night before). Each step is one or two sentences, names the recipe(s) it serves, and gives temperatures and food-safe doneness. Assume a home kitchen with one oven and four burners. Servings are totals for the household (${plan().people} ${plan().people>1?'people':'person'} eating the same meals). Times in "start" are minutes from the start, as H:MM.
+ const prompt=`Write a weekend bulk meal-prep session that cooks every recipe below at once, at the batch sizes given, as ONE combined, efficient set of instructions. Work like a line cook: preheat first; start the longest and hands-off cooks early (oven, grains, simmering); group all shared chopping together and give totals with the split (e.g. "Dice 3 onions: 2 for X, 1 for Y"); run oven and stovetop in parallel and use waiting time for the next task; clean as you go; finish with cooling, portioning into single-serving containers, and labelling. Cooked food keeps about 4 days, so say which portions to freeze for later in the week (move them to the fridge the night before) and anything to keep separate. Each step is one or two sentences, names the recipe(s) it serves, and gives temperatures and food-safe doneness. Assume a home kitchen with one oven and four burners. Servings are totals for a household of ${plan().people}. Times in "start" are minutes from the start, as H:MM.
 Reply with ONLY JSON: {"totalMinutes":n,"equipment":[string],"phases":[{"title":string,"start":"0:00","minutes":n,"steps":[{"text":string,"recipes":[recipe names],"minutes":n}]}],"portioning":[{"recipe":string,"containers":n,"for":string}],"storage":[string]}
 
 RECIPES AT BATCH SIZE:
@@ -805,7 +812,7 @@ $('genPrep').onclick=genPrep;$('stopPrep').onclick=()=>prepCtl?.abort();
 function renderPrep(){const pr=docs.prep,o=pr?.data;const box=$('prepOut');const {use}=planUse();
  $('genPrep').textContent=o?'Regenerate':'Generate prep plan';
  if(prepBusy){box.innerHTML=`<div class="empty-state"><h2>${esc(prepBusy)}</h2><p>Combining ${Object.keys(use).length} recipes into one timeline.</p></div>`;return}
- if(!o){box.innerHTML=`<div class="empty-state"><h2>One timeline for the whole week’s cooking</h2><p>${Object.keys(use).length?`Your plan has ${Object.keys(use).length} recipes to cook. Generate a combined session that runs the oven and stovetop in parallel, batches the chopping, and ends with portioned containers.`:'Plan your week first, then generate a combined session that cooks every recipe at once.'}</p></div>`;return}
+ if(!o){box.innerHTML=`<div class="empty-state"><h2>One timeline for the whole week’s cooking</h2><p>${Object.keys(use).length?`Your plan has ${Object.keys(use).length} recipes to cook. Generate a combined session that runs the oven and stovetop in parallel, batches the chopping, and ends with portioned containers.`:'Add breakfasts and meals to your plan first, then generate a combined session that cooks every recipe at once.'}</p></div>`;return}
  const stale=pr.sig!==planSig();const done=pr.done||{};const phases=Array.isArray(o.phases)?o.phases:[];const tot=+o.totalMinutes||phases.reduce((a,p)=>a+(+p.minutes||0),0);
  const all=phases.reduce((a,p)=>a+(p.steps||[]).length,0),dn=Object.keys(done).length;
  const cols=['var(--cP)','var(--cC)','var(--cF)','var(--tom)','var(--sunink)'];
@@ -833,7 +840,7 @@ $('hhB').onclick=async()=>{const {data:mem}=await sb.from('mp_members').select('
 const VIEWS=['plan','recipes','shopping','prep'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'plan';for(const x of VIEWS)$('v-'+x).hidden=x!==v;for(const a of $('tabs').querySelectorAll('a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)}
 addEventListener('hashchange',route);
-function renderAll(){renderWeek();renderChat();renderRecipes();renderShop();renderPrep()}
+function renderAll(){renderPlan();renderChat();renderRecipes();renderShop();renderPrep()}
 route();renderAll();boot();
 }
 </script>
