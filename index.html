@@ -123,7 +123,8 @@ td input,td select{min-height:40px;padding:6px 8px}
 .shop{columns:2 320px;column-gap:32px}
 .aisle{break-inside:avoid;margin-bottom:24px}
 .aisle h3{border-bottom:2px solid var(--sun2);padding-bottom:6px;margin-bottom:4px}
-.item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.item{display:flex;gap:6px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.item label{display:flex;gap:10px;align-items:flex-start;flex:1;min-width:0;cursor:pointer;color:var(--ink);font-size:16px}
+.item .xbtn{min-height:28px;padding:0 8px;margin:-2px -6px 0 0}.doneaisle{margin-top:8px;opacity:.75}.doneaisle h3{border-bottom-color:var(--line)}
 .item input{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--tom)}
 .item .amt{margin-left:auto;text-align:right;font-weight:600;white-space:nowrap;padding-left:8px}
 .item.done .nm{text-decoration:line-through;color:var(--muted)}
@@ -224,7 +225,7 @@ header{padding-top:max(clamp(20px,3vw,36px),env(safe-area-inset-top))}
 </section>
 
 <section id="v-shopping" class="view" hidden>
- <div class="tools"><h2 class="grow">Shopping list</h2><button id="copyShop" class="pri">Copy list</button><button id="resetShop">Uncheck all</button></div>
+ <div class="tools"><h2 class="grow">Shopping list</h2><button id="addShop" class="pri">Add items</button><button id="copyShop">Copy list</button><button id="resetShop">Uncheck all</button></div>
  <p class="muted small" id="shopNote"></p>
  <div id="shop"></div>
 </section>
@@ -774,21 +775,47 @@ function fmtAmt(f,g){if(f?.can&&g>=f.can*0.6)return `${Math.ceil(g/f.can-0.15)} 
  if(f?.each&&COUNT.has(f.key)){const n=Math.ceil(g/f.each-0.1);return `${n}${f.key==='egg'&&n>=12?` (${(n/12).toFixed(n%12?1:0)} dozen)`:''} · ${R(g)} g`}
  if(g>=1000)return `${(g/1000).toFixed(2).replace(/0$/,'')} kg${f?.cat==='meat'?` (${(g/453.6).toFixed(1)} lb)`:''}`;
  if(f?.cat==='meat')return `${R(g)} g (${(g/453.6).toFixed(1)} lb)`;return `${R(g)} g`}
+const PANTRY_CHECK=['olive_oil','soy_sauce','vinegar','salt','honey','sugar','cornstarch','flour','mustard','hot_sauce','maple'];
+// true when the name is really that food ("Apples", "Greek yogurt"), not just containing it ("Rice cakes")
+function namesFood(name,f){const head=' '+String(name||'').split(',')[0].toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9% ]/g,' ').replace(/\s+/g,' ').trim()+' ';return (f.alias||[]).some(a=>{a=a.toLowerCase();return [a,a+'s',a+'es'].some(v=>head.endsWith(' '+v+' '))})}
+const extras=()=>docs.extras?.week===plan().weekOf?docs.extras.items||[]:[];
 function shopData(){const {use,quick}=planUse();const map={};
- const addI=(k,name,food,g,txt,src)=>{const it=map[k]||(map[k]={name,food,g:0,txt:[],src:new Set()});if(g)it.g+=g;else if(txt)it.txt.push(txt);it.src.add(src)};
+ const addI=(k,name,food,g,txt,src)=>{const it=map[k]||(map[k]={name,food,g:0,txt:[],src:new Set()});if(g)it.g+=g;else if(txt)it.txt.push(txt);it.src.add(src);return it};
  for(const id in use){const r=docs[id],mult=use[id].servings/Math.max(r.servings,1);for(const i of r.ingredients||[]){if(i.food==='water')continue;const f=foodBy(i.food);const k=f?f.key:'n:'+i.name.toLowerCase();addI(k,f?f.name:i.name,f?.key,i.grams>0?i.grams*mult:0,`${Math.round(i.qty*mult*100)/100} ${i.unit}`,r.name)}}
  for(const q of quick)for(const it of q.items){const f=foodBy(it.food),src=q.side?'sides':q.quick;if(f&&it.grams>0)addI(f.key,f.name,f.key,it.grams,'',src);else if(it.line)addI('n:'+it.line.toLowerCase(),it.line,null,0,'×'+q.n,src)}
- const groups={};for(const k in map){const it=map[k],f=foodBy(it.food);const cat=f?(['spice'].includes(f.cat)||(f.cat==='pantry'&&['olive_oil','soy_sauce','vinegar','salt','honey','sugar','cornstarch','flour','mustard','hot_sauce','maple'].includes(f.key))?'pantry_check':f.cat):'other';(groups[cat]||(groups[cat]=[])).push({k,...it,amt:it.g?fmtAmt(f,it.g):it.txt.join(' + '),src:[...it.src]})}
- return {groups,staples:plan().staples,n:Object.keys(use).length+quick.length}}
-function renderShop(){const p=plan(),{groups,staples,n}=shopData();const ch=docs.checks?.week===p.weekOf?docs.checks.items||{}:{};
- $('shopNote').textContent=n?`For the week of ${new Date(p.weekOf+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric'})}: everything in the planned recipes at their batch sizes, plus sides and your staples. Tick things off as you shop or if you already have them.`:'';
- if(!n&&!staples.length){$('shop').innerHTML=`<div class="empty-state"><h2>Nothing to buy yet</h2><p>Add breakfasts, meals and snacks to the plan and the list builds itself, combining the same ingredient across recipes.</p></div>`;return}
- const order=[...CATS.map(c=>c[0]).filter(c=>c!=='spice'&&c!=='other'),'other','pantry_check'];const lab={...Object.fromEntries(CATS),pantry_check:'Pantry — check you have'};
- const item=(k,nm,amt,sub)=>`<label class="item ${ch[k]?'done':''}"><input type="checkbox" data-k="${esc(k)}"${ch[k]?' checked':''}><span class="nm">${esc(nm)}${sub?`<span class="for">${esc(sub)}</span>`:''}</span><span class="amt">${esc(amt)}</span></label>`;
- $('shop').innerHTML=`<div class="shop">${order.filter(c=>groups[c]).map(c=>`<div class="aisle"><h3>${lab[c]}</h3>${groups[c].sort((a,b)=>a.name.localeCompare(b.name)).map(it=>item(it.k,it.name,it.amt,it.src.join(', '))).join('')}</div>`).join('')}${staples.length?`<div class="aisle"><h3>Staples to keep on hand</h3>${staples.map(s=>item('s:'+s.name.toLowerCase(),s.name,s.qty||'')).join('')}</div>`:''}</div>`}
+ const groups={},push=(cat,x)=>(groups[cat]||(groups[cat]=[])).push(x);
+ const recipeKeys=new Set(Object.keys(map));
+ // staples: join the matching recipe ingredient if there is one, else go in their own aisle
+ const st=plan().staples,extra=[];
+ for(const s of st){const f=foodBy(s.food);if(f&&map[f.key]&&namesFood(s.name,f)){map[f.key].staple=s.qty||'staple';map[f.key].src.add('staple');continue}extra.push({k:'s:'+s.name.toLowerCase(),name:s.name,amt:s.qty||'',src:['staple'],cat:f?f.cat:'other'})}
+ for(const k of recipeKeys){const it=map[k],f=foodBy(it.food);const cat=f?(f.cat==='spice'||(f.cat==='pantry'&&PANTRY_CHECK.includes(f.key))?'pantry_check':f.cat):'other';
+  const base=it.g?fmtAmt(f,it.g):it.txt.join(' + ');push(it.staple&&cat==='pantry_check'?f.cat:cat,{k,...it,amt:it.staple?(base?base+' + ':'')+(it.staple==='staple'?'extra to keep on hand':it.staple+' to keep on hand'):base,src:[...it.src]})}
+ for(const x of extra)push(x.cat,x);
+ for(const x of extras())push(x.cat||'other',{k:'x:'+x.id,name:x.name,amt:x.qty||'',src:['added'],added:x.id});
+ return {groups,staples:st,n:Object.keys(use).length+quick.length,count:Object.values(groups).reduce((a,g)=>a+g.length,0)}}
+const SHOP_ORDER=()=>[...CATS.map(c=>c[0]).filter(c=>c!=='other'),'other','pantry_check'];
+const SHOP_LAB=()=>({...Object.fromEntries(CATS),pantry_check:'Pantry — check you have'});
+function renderShop(){const p=plan(),{groups,count}=shopData();const ch=docs.checks?.week===p.weekOf?docs.checks.items||{}:{};
+ $('shopNote').textContent=count?`For the week of ${new Date(p.weekOf+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric'})}: everything in the planned recipes at their batch sizes, plus sides, staples and anything you’ve added. Ticked items move to the bottom.`:'';
+ if(!count){$('shop').innerHTML=`<div class="empty-state"><h2>Nothing to buy yet</h2><p>Add breakfasts, meals and snacks to the plan and the list builds itself, combining the same ingredient across recipes. Use Add items for anything else.</p></div>`;return}
+ const lab=SHOP_LAB();
+ const item=it=>`<div class="item ${ch[it.k]?'done':''}"><label><input type="checkbox" data-k="${esc(it.k)}"${ch[it.k]?' checked':''}><span class="nm">${esc(it.name)}${it.src?.length?`<span class="for">${esc(it.src.join(', '))}</span>`:''}</span></label><span class="amt">${esc(it.amt)}</span>${it.added?`<button class="ghost xbtn" data-rmx="${esc(it.added)}" aria-label="Remove ${esc(it.name)}">✕</button>`:''}</div>`;
+ const done=[];let html='';
+ for(const c of SHOP_ORDER()){const g=(groups[c]||[]).sort((a,b)=>a.name.localeCompare(b.name));const open=g.filter(it=>!ch[it.k]);done.push(...g.filter(it=>ch[it.k]));if(open.length)html+=`<div class="aisle"><h3>${lab[c]}</h3>${open.map(item).join('')}</div>`}
+ $('shop').innerHTML=(html?`<div class="shop">${html}</div>`:`<p class="muted">Everything’s ticked off.</p>`)+(done.length?`<div class="aisle doneaisle"><h3>Checked off · ${done.length}</h3>${done.map(item).join('')}</div>`:'')}
 $('shop').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const p=plan();const cur=docs.checks?.week===p.weekOf?{...docs.checks.items}:{};if(e.target.checked)cur[k]=true;else delete cur[k];put('checks',{week:p.weekOf,items:cur})});
+$('shop').addEventListener('click',e=>{const b=e.target.closest('[data-rmx]');if(!b)return;e.preventDefault();put('extras',{week:plan().weekOf,items:extras().filter(x=>x.id!==b.dataset.rmx)})});
 $('resetShop').onclick=()=>put('checks',{week:plan().weekOf,items:{}});
-function shopText(){const {groups,staples}=shopData();const lab={...Object.fromEntries(CATS),pantry_check:'Pantry — check you have'};let s=`Shopping list — week of ${plan().weekOf}\n`;for(const c in groups)s+=`\n${lab[c]}\n`+groups[c].map(i=>`- ${i.name}: ${i.amt}`).join('\n')+'\n';if(staples.length)s+='\nStaples\n'+staples.map(x=>`- ${x.name}${x.qty?': '+x.qty:''}`).join('\n');return s}
+$('addShop').onclick=()=>{openDlg(`<div class="dlg"><div class="head"><h2>Add to the shopping list</h2><button class="ghost" id="dx">Close</button></div>
+ <label for="sxt">One per line — the item, then a dash and how much (e.g. “Paper towels - 1 pack”, “Bananas - 6”)</label><textarea id="sxt" rows="6"></textarea>
+ <div><label for="sxc">Aisle</label><select id="sxc"><option value="">Pick automatically</option>${CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>
+ <div class="tools" style="margin:0"><span class="grow small muted">Added items are for this week’s list only.</span><button class="pri" id="sxa">Add</button></div></div>`);
+ $('dx').onclick=closeDlg;$('sxt').focus();
+ $('sxa').onclick=()=>{const lines=$('sxt').value.split('\n').map(l=>l.trim()).filter(Boolean);if(!lines.length){toast('Type at least one item');return}const pick=$('sxc').value;
+  const add=lines.map(l=>{const [n,...q]=l.split(/\s+-\s+/);const f=foodBy(matchFood(n));return {id:Math.random().toString(36).slice(2,9),name:n.trim().slice(0,80),qty:q.join(' - ').trim().slice(0,40),cat:pick||f?.cat||'other'}});
+  put('extras',{week:plan().weekOf,items:[...extras(),...add]});closeDlg();toast(`Added ${add.length} item${add.length>1?'s':''}`)}};
+function shopText(){const {groups}=shopData();const ch=docs.checks?.week===plan().weekOf?docs.checks.items||{}:{};const lab=SHOP_LAB();let s=`Shopping list — week of ${plan().weekOf}\n`;
+ for(const c of SHOP_ORDER()){const g=(groups[c]||[]).filter(i=>!ch[i.k]).sort((a,b)=>a.name.localeCompare(b.name));if(g.length)s+=`\n${lab[c]}\n`+g.map(i=>`- ${i.name}${i.amt?': '+i.amt:''}`).join('\n')+'\n'}return s}
 $('copyShop').onclick=async()=>{const t=shopText();try{await navigator.clipboard.writeText(t);toast('Shopping list copied')}catch(e){openDlg(`<div class="dlg"><div class="head"><h2>Copy your list</h2><button class="ghost" id="dx">Close</button></div><textarea rows="16" readonly id="cpt">${esc(t)}</textarea></div>`);$('dx').onclick=closeDlg;$('cpt').select()}};
 
 // ---------- bulk prep ----------
