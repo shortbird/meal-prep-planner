@@ -33,13 +33,11 @@ h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size
 header{background:var(--sun);color:var(--sunink);padding-top:clamp(20px,3vw,36px)}
 .hrow{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
 .status{font-size:14px;opacity:.8}
-.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 24px;margin:20px 0 18px}
 .fig b{display:block;font:700 clamp(24px,3.4vw,36px)/1.05 "Familjen Grotesk",sans-serif}
 .fig span{font-size:14px}
 .fig .m{height:6px;border-radius:3px;background:color-mix(in srgb,var(--sunink) 15%,transparent);margin-top:6px;overflow:hidden}
 .fig .m i{display:block;height:100%;background:var(--sunink)}
 .fig .m i.over{background:var(--tom)}
-@media(max-width:640px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 nav.tabs{display:flex;gap:4px;margin-top:4px}
 nav.tabs a{flex:none;padding:12px 16px;color:inherit;text-decoration:none;font-weight:600;border-radius:10px 10px 0 0}
 nav.tabs a[aria-current]{background:var(--bg);color:var(--ink)}
@@ -61,11 +59,16 @@ label{font-size:14px;color:var(--muted);display:block}
 .plangrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:24px;align-items:start}
 @media(max-width:1000px){.plangrid{grid-template-columns:minmax(0,1fr)}.chat{order:-1}}
 .targets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.planbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:20px 0 12px}.planbar>div{min-width:150px}
+.rules{font-size:14px;color:var(--muted);margin:0 0 12px}
+.chk{font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;margin-top:2px}.chk.ok{color:#2e7d32;background:color-mix(in srgb,#4caf50 14%,transparent)}.chk.miss{color:var(--tom);background:color-mix(in srgb,var(--tom) 12%,transparent)}
+.macros .fb,.fb{color:light-dark(#2e7d32,#8fd694)}
+.ptetbl td,.ptetbl th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.ptetbl{border-collapse:collapse;width:100%}
 @media(max-width:560px){.targets{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .week{border-top:2px solid var(--sun2)}
 .day{display:grid;grid-template-columns:7.5em repeat(4,minmax(0,1fr));gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
 .dayh b{display:block;font-family:"Familjen Grotesk",sans-serif;font-size:18px}
-.dayh span{font-size:13px;color:var(--muted);display:block;line-height:1.35}
+.dayh span{font-size:13px;color:var(--muted);display:block;line-height:1.35}.dayh span span{display:inline}
 .dm{height:5px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}.dm i{display:block;height:100%;background:#4caf50}.dm i.over{background:var(--tom)}
 .cell{box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:3px;min-height:72px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-weight:500;line-height:1.25}
 .cell.empty{background:none;box-shadow:none;border-style:dashed;color:var(--muted)}
@@ -117,7 +120,7 @@ td input,td select{min-height:40px;padding:6px 8px}
 .ingt td:nth-child(1){width:5.5em}.ingt td:nth-child(2){width:6.5em}.ingt td:nth-child(5){width:6em}.ingt td:nth-child(6){width:4.5em;text-align:right}
 .ingt td:last-child{width:44px}
 @media(max-width:760px){.ingt thead{display:none}.ingt tr{display:grid;grid-template-columns:5em 6em minmax(0,1fr) 44px;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.ingt td{border:0;padding:0;width:auto!important}.ingt td:nth-child(3){grid-column:3/5}.ingt td:nth-child(4){grid-column:1/3}.ingt td:nth-child(5){grid-column:3}.ingt td:nth-child(6){grid-column:4;align-self:center}.ingt td:last-child{grid-column:4;grid-row:1}}
-.mbox{background:var(--sun);color:var(--sunink);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mbox{background:var(--sun);color:var(--sunink);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .mbox b{display:block;font:700 26px/1.05 "Familjen Grotesk",sans-serif}
 .mbox span{font-size:13px}
 .shop{columns:2 320px;column-gap:32px}
@@ -181,7 +184,6 @@ header{padding-top:max(clamp(20px,3vw,36px),env(safe-area-inset-top))}
 <header class="band">
  <div class="wrap">
   <div class="hrow"><h1>Meal prep planner</h1><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="status" class="status">Loading…</span><button id="hhB" class="hbtn" hidden>Household</button></span></div>
-  <div id="summary" class="summary"></div>
   <nav class="tabs scroll" id="tabs"><a href="#plan">Week plan</a><a href="#recipes">Recipes</a><a href="#shopping">Shopping list</a><a href="#prep">Bulk prep</a></nav>
  </div>
 </header>
@@ -191,15 +193,14 @@ header{padding-top:max(clamp(20px,3vw,36px),env(safe-area-inset-top))}
 <section id="v-plan" class="view">
  <div class="plangrid">
   <div>
-   <div class="targets">
+   <div class="planbar">
     <div><label for="weekOf">Week of</label><input type="date" id="weekOf"></div>
-    <div><label for="tK">Calories / day</label><input type="number" inputmode="numeric" id="tK" min="0" step="10"></div>
-    <div><label for="tP">Protein g</label><input type="number" inputmode="numeric" id="tP" min="0"></div>
-    <div><label for="tC">Carbs g</label><input type="number" inputmode="numeric" id="tC" min="0"></div>
-    <div><label for="tF">Fat g</label><input type="number" inputmode="numeric" id="tF" min="0"></div>
+    <div><label for="ppl">People</label><select id="ppl"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></div>
    </div>
+   <p class="rules">Macros are per person. Each breakfast, lunch and dinner aims for 30 g+ protein, 10 g+ fiber and balanced carbs and fat. Shopping and prep cover everyone.</p>
       <div id="week" class="week"></div>
-   <div class="tools" style="margin-top:12px"><span class="muted small grow">Tap a slot to choose a recipe or change servings.</span><button id="clearWeek" class="ghost">Clear week</button></div>
+   <p class="small" id="weekAvg" style="margin:10px 0 0"></p>
+   <div class="tools" style="margin-top:12px"><span class="muted small grow">Tap a slot to choose a recipe or change servings per person.</span><button id="clearWeek" class="ghost">Clear week</button></div>
    <div class="staples" id="staples"></div>
   </div>
   <aside class="chat">
@@ -207,7 +208,7 @@ header{padding-top:max(clamp(20px,3vw,36px),env(safe-area-inset-top))}
    <div id="msgs" class="msgs" aria-live="polite"></div>
    <div class="chips" id="chips"></div>
    <form class="chatform" id="chatForm">
-    <textarea id="chatIn" rows="2" placeholder="e.g. Plan my week at 2,300 kcal and 180 g protein. Same lunch Mon–Fri."></textarea>
+    <textarea id="chatIn" rows="2" placeholder="e.g. Plan the week from my recipes. Same lunch Mon–Fri, fish twice."></textarea>
     <div style="display:flex;flex-direction:column;gap:6px"><button class="pri" id="send" type="submit">Send</button><button type="button" id="stop" hidden>Stop</button></div>
    </form>
   </aside>
@@ -220,6 +221,7 @@ header{padding-top:max(clamp(20px,3vw,36px),env(safe-area-inset-top))}
   <button class="pri" id="newR">New recipe</button>
   <button id="genR">Create with AI</button>
   <button id="impR">Import with AI</button>
+  <button id="pteB">Import from Plan to Eat</button>
   <button id="foodsB">Ingredient database</button>
  </div>
  <div id="rlist"></div>
@@ -252,6 +254,8 @@ const SLOTS=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['s
 const CATS=[['produce','Produce'],['meat','Meat & seafood'],['dairy','Dairy & eggs'],['grains','Grains, bread & pasta'],['canned','Canned & dry goods'],['frozen','Frozen'],['pantry','Pantry, oils & sauces'],['spice','Spices & seasonings'],['other','Other']];
 
 // Built-in ingredients, per 100 g (USDA FoodData Central values, rounded). cup = grams per US cup, each = grams per item, can = grams per can (drained where relevant)
+// Dietary fiber, g per 100 g (USDA FoodData Central)
+const FIB={tofu:2.3, white_rice:1.3, brown_rice:3.5, cooked_rice:0.4, quinoa:7, oats:10.1, pasta:3.2, bread:6, tortilla:3.5, corn_tortilla:6.3, flour:2.7, potato:2.1, sweet_potato:3, broccoli:2.6, cauliflower:2, spinach:2.2, kale:4.1, romaine:2.1, cabbage:2.5, bell_pepper:2.1, onion:1.7, scallion:2.6, garlic:2.1, ginger:2, tomato:1.2, carrot:2.8, zucchini:1, cucumber:0.5, mushrooms:1, green_beans:2.7, asparagus:2.1, avocado:6.7, lemon_juice:0.3, lime_juice:0.4, cilantro:2.8, banana:2.6, apple:2.4, blueberries:2.4, strawberries:2, frozen_peas:5.1, corn:2, frozen_veg:4, black_beans:8.7, chickpeas:7.6, lentils:10.7, canned_tomatoes:1.9, salsa:1.5, hummus:6, peanut_butter:6, almonds:12.5, chia:34.4, honey:0.2, soy_sauce:0.8, cornstarch:0.9, mustard:4, hot_sauce:0.8, spice:25, almond_milk:0.4, ww_pasta:9.2, raspberries:6.5, edamame:5.2, flax:27.3, brussels:3.8};
 const BUILT=[
 ['chicken_breast','Chicken breast, raw','meat',120,22.5,0,2.6,0,200,0,'chicken breast|chicken breasts|chicken'],
 ['chicken_thigh','Chicken thigh, boneless skinless, raw','meat',121,19.7,0,4.1,0,110,0,'chicken thigh|chicken thighs'],
@@ -343,10 +347,15 @@ const BUILT=[
 ['vinegar','Vinegar','pantry',18,0,0.4,0,240,0,0,'vinegar'],
 ['mustard','Mustard','pantry',60,3.7,5.8,3.3,250,0,0,'mustard|dijon'],
 ['hot_sauce','Hot sauce','pantry',12,0.5,1.8,0.4,240,0,0,'hot sauce|sriracha|buffalo sauce'],
+['ww_pasta','Whole wheat pasta, dry','grains',352,14,73,2.9,100,0,0,'whole wheat pasta|whole grain pasta|whole wheat spaghetti|whole wheat penne|whole wheat noodles'],
+['raspberries','Raspberries','produce',52,1.2,11.9,0.7,123,0,0,'raspberries|raspberry'],
+['edamame','Edamame, shelled','frozen',121,11.9,8.9,5.2,155,0,0,'edamame'],
+['flax','Ground flaxseed','pantry',534,18.3,28.9,42.2,112,0,0,'flax|flaxseed|ground flax|flax seed|flaxseed meal|flax meal'],
+['brussels','Brussels sprouts','produce',43,3.4,9,0.3,88,19,0,'brussels sprouts|brussels sprout|brussel sprouts'],
 ['spice','Dried spices and herbs','spice',300,12,55,8,120,0,0,'spice|seasoning|paprika|cumin|chili powder|oregano|garlic powder|onion powder|cinnamon|italian seasoning|black pepper|pepper flakes|red pepper flakes|thyme|rosemary|curry powder|taco seasoning|turmeric|vanilla'],
 ['salt','Salt','spice',0,0,0,0,288,0,0,'salt|kosher salt|sea salt'],
 ['water','Water','other',0,0,0,0,237,0,0,'water|ice']
-].map(a=>({key:a[0],name:a[1],cat:a[2],kcal:a[3],p:a[4],c:a[5],f:a[6],cup:a[7],each:a[8],can:a[9],alias:a[10].split('|'),builtin:true}));
+].map(a=>({key:a[0],name:a[1],cat:a[2],kcal:a[3],p:a[4],c:a[5],f:a[6],fib:FIB[a[0]]||0,cup:a[7],each:a[8],can:a[9],alias:a[10].split('|'),builtin:true}));
 const BMAP=Object.fromEntries(BUILT.map(f=>[f.key,f]));
 
 const MASS={g:1,gram:1,grams:1,kg:1000,oz:28.35,ounce:28.35,ounces:28.35,lb:453.6,lbs:453.6,pound:453.6,pounds:453.6};
@@ -366,7 +375,7 @@ function foodBy(k){if(!k)return null;const c=custom()[k];if(c)return {...(BMAP[k
 function allFoods(){const c=custom();const list=BUILT.map(f=>c[f.key]?{...f,...c[f.key],key:f.key}:f);for(const k in c)if(!BMAP[k])list.push({...c[k],key:k,alias:c[k].alias||[String(c[k].name||'').toLowerCase()]});return list}
 function todayStr(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function mondayStr(){const d=new Date();const off=(d.getDay()+6)%7;d.setDate(d.getDate()-off+(d.getDay()===0?7:0));return todayStr(d)}
-function plan(){const p=docs.plan||{};return {weekOf:p.weekOf||mondayStr(),targets:p.targets||{kcal:2200,p:170,c:220,f:70},days:p.days||{},staples:p.staples||[]}}
+function plan(){const p=docs.plan||{};return {weekOf:p.weekOf||mondayStr(),people:Math.min(Math.max(Math.round(+p.people||2),1),8),days:p.days||{},staples:p.staples||[]}}
 
 function gramsFor(qty,unit,food){qty=Number(qty);if(!(qty>0))return null;unit=normUnit(unit);const f=foodBy(food);
  if(unitG(unit))return qty*unitG(unit);
@@ -390,13 +399,19 @@ function parseLine(line){let s=String(line).replace(/^[\s\-*•·]+/,'').trim();
  if(!qty)qty=unit==='each'?1:1;
  const food=matchFood(s);return {name:s,qty:Math.round(qty*1000)/1000,unit,food,grams:gramsFor(qty,unit,food)}}
 
-const Z=()=>({kcal:0,p:0,c:0,f:0});
-function mac(food,g){const f=foodBy(food);if(!f||!(g>0))return Z();const k=g/100;return {kcal:f.kcal*k,p:f.p*k,c:f.c*k,f:f.f*k}}
-const add=(a,b,m=1)=>{a.kcal+=b.kcal*m;a.p+=b.p*m;a.c+=b.c*m;a.f+=b.f*m;return a};
+const Z=()=>({kcal:0,p:0,c:0,f:0,fib:0});
+function mac(food,g){const f=foodBy(food);if(!f||!(g>0))return Z();const k=g/100;return {kcal:f.kcal*k,p:f.p*k,c:f.c*k,f:f.f*k,fib:(+f.fib||0)*k}}
+const add=(a,b,m=1)=>{a.kcal+=b.kcal*m;a.p+=b.p*m;a.c+=b.c*m;a.f+=b.f*m;a.fib+=(b.fib||0)*m;return a};
 function recTotal(r){const t=Z();for(const i of r.ingredients||[])add(t,mac(i.food,i.grams));return t}
-function recServ(r){const t=recTotal(r),s=Math.max(r.servings||1,0.01);return {kcal:t.kcal/s,p:t.p/s,c:t.c/s,f:t.f/s}}
+function recServ(r){const t=recTotal(r),s=Math.max(r.servings||1,0.01);return {kcal:t.kcal/s,p:t.p/s,c:t.c/s,f:t.f/s,fib:t.fib/s}}
+// Meal rule: 30 g+ protein, 10 g+ fiber, carbs 25–55% and fat 20–40% of calories
+const RULE={p:30,fib:10,c:[25,55],f:[20,40]};
+function mealCheck(m){if(!m||!(m.kcal>0))return [];const k=m.p*4+m.c*4+m.f*9||1,cp=m.c*4/k*100,fp=m.f*9/k*100,out=[];
+ if(m.p<RULE.p-0.5)out.push(`protein ${R(m.p)}/${RULE.p}g`);if(m.fib<RULE.fib-0.5)out.push(`fiber ${R(m.fib)}/${RULE.fib}g`);
+ if(cp<RULE.c[0])out.push('carbs low');else if(cp>RULE.c[1])out.push('carbs high');if(fp<RULE.f[0])out.push('fat low');else if(fp>RULE.f[1])out.push('fat high');return out}
+function chkBadge(m){const c=mealCheck(m);return c.length?`<span class="chk miss">${esc(c.join(' · '))}</span>`:`<span class="chk ok">✓ meets meal goals</span>`}
 const unmatched=r=>(r.ingredients||[]).filter(i=>!foodBy(i.food)||!(i.grams>0)).length;
-function entryMac(e){if(!e)return Z();if(e.recipe){const r=docs[e.recipe];return r?add(Z(),recServ(r),e.servings||1):Z()}if(e.items){const t=Z();for(const it of e.items)add(t,mac(it.food,it.grams));return t}return Z()}
+function entryMac(e){if(!e)return Z();const t=Z();if(e.recipe){const r=docs[e.recipe];if(r)add(t,recServ(r),e.servings||1)}for(const it of [...(e.items||[]),...(e.sides||[])])add(t,mac(it.food,it.grams));return t}
 function dayMac(p,d){const t=Z();for(const [s] of SLOTS)add(t,entryMac(p.days[d]?.[s]));return t}
 function entryName(e){if(!e)return '';if(e.recipe)return docs[e.recipe]?.name||'Missing recipe';return e.quick||'Quick meal'}
 
@@ -453,7 +468,7 @@ const dlg=$('dlg');
 function openDlg(html){$('dlgBody').innerHTML=html;if(!dlg.open)dlg.showModal()}
 function closeDlg(){dlg.close()}
 dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
-function macLine(m){return `<span class="macros"><span><b>${R(m.kcal)}</b> kcal</span><span class="p"><b>${R(m.p)}</b>g protein</span><span class="c"><b>${R(m.c)}</b>g carbs</span><span class="f"><b>${R(m.f)}</b>g fat</span></span>`}
+function macLine(m){return `<span class="macros"><span><b>${R(m.kcal)}</b> kcal</span><span class="p"><b>${R(m.p)}</b>g protein</span><span class="c"><b>${R(m.c)}</b>g carbs</span><span class="f"><b>${R(m.f)}</b>g fat</span><span class="fb"><b>${R(m.fib||0)}</b>g fiber</span></span>`}
 function stack3(m){const tot=m.p*4+m.c*4+m.f*9||1;return `<div class="stack3" aria-hidden="true"><i style="width:${m.p*4/tot*100}%;background:var(--cP)"></i><i style="width:${m.c*4/tot*100}%;background:var(--cC)"></i><i style="width:${m.f*9/tot*100}%;background:var(--cF)"></i></div>`}
 function parseJSON(t){t=String(t||'').trim();try{return JSON.parse(t)}catch(e){}const m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m)try{return JSON.parse(m[1])}catch(e){}const a=Math.min(...['{','['].map(c=>t.indexOf(c)).filter(i=>i>=0)),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a>=0&&b>a)try{return JSON.parse(t.slice(a,b+1))}catch(e){}return undefined}
 const AI={json:async(input,opts={})=>{const {data:{session}}=await sb.auth.getSession();if(!session)throw {code:'session_expired'};
@@ -465,28 +480,22 @@ const AI={json:async(input,opts={})=>{const {data:{session}}=await sb.auth.getSe
 const getSample=async()=>sb?AI:null;
 const aiErr=e=>({not_granted:'Join a household to use the AI.',sampling_disabled:'AI isn’t set up on the server yet — add the Gemini key in Supabase.',rate_limited:'You’ve hit a usage limit — try again a bit later.',invalid_json:'The AI reply came back garbled — try again.',refused:'The AI declined that request — try rewording it.',session_expired:'Please sign in again.',prompt_too_large:'Too much data for one request — try a smaller library or shorter chat.'})[e?.code]||'Something went wrong reaching the AI — try again.';
 
-// ---------- header summary ----------
-function renderSummary(){const p=plan(),t=p.targets;const tot=Z();let n=0;
- for(const [d] of DAYS){const m=dayMac(p,d);if(m.kcal>0){add(tot,m);n++}}
- const avg=n?{kcal:tot.kcal/n,p:tot.p/n,c:tot.c/n,f:tot.f/n}:null;
- const fig=(lab,v,tg,u)=>{const pct=tg?Math.min(v/tg*100,100):0,over=tg&&v>tg*1.05;return `<div class="fig"><b>${avg?R(v).toLocaleString():'—'}${u}</b><span>${lab} · target ${R(tg).toLocaleString()}${u}</span><div class="m"><i class="${over?'over':''}" style="width:${avg?pct:0}%"></i></div></div>`};
- $('summary').innerHTML=fig('Calories / day','kcal' in (avg||{})?avg.kcal:0,t.kcal,'')+fig('Protein',avg?.p,t.p,'g')+fig('Carbs',avg?.c,t.c,'g')+fig('Fat',avg?.f,t.f,'g')
- +`<div class="small" style="grid-column:1/-1;margin-top:-4px">${avg?`Daily average across ${n} planned day${n>1?'s':''}, calculated from each recipe’s ingredients.`:'Your week is empty. Ask the AI planner to build it, or tap a slot to add a recipe.'}</div>`}
 
 // ---------- week ----------
-function renderWeek(){const p=plan(),t=p.targets;
- $('weekOf').value=p.weekOf;
- for(const [id,k] of [['tK','kcal'],['tP','p'],['tC','c'],['tF','f']])if(document.activeElement!==$(id))$(id).value=t[k]??'';
- $('week').innerHTML=DAYS.map(([d,s,l])=>{const m=dayMac(p,d),pct=t.kcal?Math.min(m.kcal/t.kcal*100,100):0,over=t.kcal&&m.kcal>t.kcal*1.05;
-  return `<div class="day"><div class="dayh"><b>${l}</b><span>${m.kcal?`${R(m.kcal).toLocaleString()} kcal · <span class="p">${R(m.p)}P</span> <span class="c">${R(m.c)}C</span> <span class="f">${R(m.f)}F</span>`:'Nothing planned'}</span><div class="dm"><i class="${over?'over':''}" style="width:${pct}%"></i></div></div>`+
+function sideTxt(e){return (e.sides||[]).length?' + '+e.sides.map(i=>(foodBy(i.food)?.name||i.food).split(',')[0].toLowerCase()).join(', '):''}
+function renderWeek(){const p=plan();
+ $('weekOf').value=p.weekOf;$('ppl').value=String(p.people);
+ let tot=Z(),nd=0;
+ $('week').innerHTML=DAYS.map(([d,s,l])=>{const m=dayMac(p,d);if(m.kcal>0){add(tot,m);nd++}
+  return `<div class="day"><div class="dayh"><b>${l}</b><span>${m.kcal?`${R(m.kcal).toLocaleString()} kcal<br><span class="p">${R(m.p)}P</span> <span class="c">${R(m.c)}C</span> <span class="f">${R(m.f)}F</span> <span class="fb">${R(m.fib)} fiber</span>`:'Nothing planned'}</span></div>`+
   SLOTS.map(([sl,sn])=>{const e=p.days[d]?.[sl];if(!e)return `<button class="cell empty" data-d="${d}" data-s="${sl}" aria-label="${l} ${sn}: add"><span class="sl">${sn}</span>+ Add</button>`;
-   const em=entryMac(e);return `<button class="cell ${e.items?'quick':''}" data-d="${d}" data-s="${sl}"><span class="sl">${sn}${e.recipe&&e.servings!==1?` · ×${e.servings}`:''}${e.items?' · quick':''}</span><span class="nm">${esc(entryName(e))}</span><span class="mc">${R(em.kcal)} kcal · ${R(em.p)}g P</span></button>`}).join('')+'</div>'}).join('');
+   const em=entryMac(e);return `<button class="cell ${e.items?'quick':''}" data-d="${d}" data-s="${sl}"><span class="sl">${sn}${e.recipe&&e.servings!==1?` · ×${e.servings}`:''}${e.items?' · quick':''}</span><span class="nm">${esc(entryName(e))}${e.sides?.length?`<span class="muted" style="font-weight:500">${esc(sideTxt(e))}</span>`:''}</span><span class="mc">${R(em.kcal)} kcal · ${R(em.p)}P · ${R(em.fib)} fiber</span>${sl!=='snack'?chkBadge(em):''}</button>`}).join('')+'</div>'}).join('');
+ $('weekAvg').innerHTML=nd?`Daily average per person across ${nd} planned day${nd>1?'s':''}: ${R(tot.kcal/nd).toLocaleString()} kcal · <span class="p">${R(tot.p/nd)}g protein</span> · <span class="c">${R(tot.c/nd)}g carbs</span> · <span class="f">${R(tot.f/nd)}g fat</span> · <span class="fb">${R(tot.fib/nd)}g fiber</span>`:'Your week is empty. Ask the AI planner to build it, or tap a slot to add a recipe.';
  const st=p.staples;
  $('staples').innerHTML=`<h3>Staples to keep on hand</h3><p class="muted small" style="margin:4px 0 0">For throw-together meals between prepped ones. They’re added to the shopping list. Ask the planner to suggest or change them.</p>`+(st.length?`<ul>${st.map((s,i)=>`<li>${esc(s.name)}${s.qty?` · ${esc(s.qty)}`:''}</li>`).join('')}</ul>`:`<p class="small" style="margin-top:8px">No staples yet.</p>`)+`<div class="tools" style="margin-top:10px"><button id="editStaples">Edit staples</button></div>`;
  $('editStaples').onclick=editStaples}
 $('week').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)pickSlot(b.dataset.d,b.dataset.s)});
-function setTargets(){const p=plan();const t={kcal:+$('tK').value||0,p:+$('tP').value||0,c:+$('tC').value||0,f:+$('tF').value||0};put('plan',{...p,targets:t})}
-for(const id of ['tK','tP','tC','tF'])$(id).addEventListener('change',setTargets);
+$('ppl').addEventListener('change',()=>{const p=plan();put('plan',{...p,people:+$('ppl').value||2})});
 $('weekOf').addEventListener('change',()=>{const p=plan();put('plan',{...p,weekOf:$('weekOf').value||mondayStr()})});
 let undoPlan=null;
 $('clearWeek').onclick=()=>{const p=plan();if(!Object.keys(p.days).length)return;undoPlan=JSON.parse(JSON.stringify(p));if(put('plan',{...p,days:{}}))undoToast('Week cleared')};
@@ -497,46 +506,49 @@ function pickSlot(d,sl){const p=plan(),cur=p.days[d]?.[sl];const rs=recipes();le
  const draw=q=>{const list=rs.filter(r=>!q||(r.name+' '+(r.tags||[]).join(' ')).toLowerCase().includes(q.toLowerCase()));
   $('pk').innerHTML=list.length?list.map(r=>{const m=recServ(r);return `<button data-id="${esc(r._id)}" class="${r._id===sel?'sel':''}"><span>${esc(r.name)}</span><span class="muted small">${R(m.kcal)} kcal · ${R(m.p)}g P / serving</span></button>`}).join(''):`<p class="muted">No recipes${q?' match':' yet — add some on the Recipes tab'}.</p>`};
  openDlg(`<div class="dlg"><div class="head"><h2>${dn} · ${sn}</h2><button class="ghost" id="dx" aria-label="Close">Close</button></div>
- ${cur?.items?`<div style="background:var(--card);border-radius:12px;padding:12px"><b>${esc(cur.quick)}</b> — quick meal<br><span class="small">${cur.items.map(i=>esc((foodBy(i.food)?.name||i.food)+' '+R(i.grams)+' g')).join(' · ')}</span><br>${macLine(entryMac(cur))}</div>`:''}
+ ${cur?.sides?.length?`<p class="small" style="margin:0">Sides with this meal: ${cur.sides.map(i=>esc((foodBy(i.food)?.name||i.food)+' '+R(i.grams)+' g')).join(' · ')} (per person). Kept if you keep the same recipe.</p>`:''}${cur?.items?`<div style="background:var(--card);border-radius:12px;padding:12px"><b>${esc(cur.quick)}</b> — quick meal<br><span class="small">${cur.items.map(i=>esc((foodBy(i.food)?.name||i.food)+' '+R(i.grams)+' g')).join(' · ')}</span><br>${macLine(entryMac(cur))}</div>`:''}
  <input type="search" id="pq" placeholder="Search recipes" aria-label="Search recipes"><div class="pick" id="pk"></div>
- <div class="tools" style="margin:0"><div class="sv"><label for="psv" style="margin:0">Servings</label><input id="psv" type="number" min="0.25" step="0.25" value="${serv}"></div><span class="grow"></span>${cur?'<button id="prm">Remove</button>':''}<button class="pri" id="pok">Save</button></div></div>`);
+ <div class="tools" style="margin:0"><div class="sv"><label for="psv" style="margin:0">Servings per person</label><input id="psv" type="number" min="0.25" step="0.25" value="${serv}"></div><span class="grow"></span>${cur?'<button id="prm">Remove</button>':''}<button class="pri" id="pok">Save</button></div></div>`);
  draw('');$('pq').oninput=e=>draw(e.target.value);
  $('pk').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.id;draw($('pq').value)};
  $('dx').onclick=closeDlg;
  if(cur)$('prm').onclick=()=>{const np=plan();const dd={...(np.days[d]||{})};delete dd[sl];put('plan',{...np,days:{...np.days,[d]:dd}});closeDlg()};
- $('pok').onclick=()=>{if(!sel){if(cur?.items){closeDlg();return}toast('Pick a recipe first');return}const np=plan();put('plan',{...np,days:{...np.days,[d]:{...(np.days[d]||{}),[sl]:{recipe:sel,servings:Math.max(+$('psv').value||1,0.25)}}}});closeDlg()}}
+ $('pok').onclick=()=>{if(!sel){if(cur?.items){closeDlg();return}toast('Pick a recipe first');return}const np=plan();put('plan',{...np,days:{...np.days,[d]:{...(np.days[d]||{}),[sl]:{recipe:sel,servings:Math.max(+$('psv').value||1,0.25),...(cur?.recipe===sel&&cur.sides?.length?{sides:cur.sides}:{})}}}});closeDlg()}}
 
 function editStaples(){const p=plan();openDlg(`<div class="dlg"><div class="head"><h2>Staples</h2><button class="ghost" id="dx">Close</button></div><label for="stx">One per line — item, then a dash and how much to buy (e.g. “Rotisserie chicken - 1”)</label><textarea id="stx" rows="10">${esc(p.staples.map(s=>s.name+(s.qty?' - '+s.qty:'')).join('\n'))}</textarea><div class="tools" style="margin:0"><span class="grow"></span><button class="pri" id="sok">Save staples</button></div></div>`);
  $('dx').onclick=closeDlg;$('sok').onclick=()=>{const st=$('stx').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [n,...q]=l.split(/\s+-\s+/);return {name:n.trim(),qty:q.join(' - ').trim(),food:matchFood(n)}});put('plan',{...plan(),staples:st});closeDlg()}}
 
 // ---------- chat ----------
-const CHIPS=['Plan my week to hit my targets using my recipes','Make lunches the same Mon–Fri so prep is easy','Suggest staples for quick throw-together meals','Add two new high-protein dinners I can batch cook','Swap one dinner for something with fish'];
+const CHIPS=['Plan our week from my recipes','Make lunches the same Mon–Fri so prep is easy','Suggest staples for quick throw-together meals','Add two new high-protein dinners I can batch cook','Swap one dinner for something with fish'];
 $('chips').innerHTML=CHIPS.map(c=>`<button type="button">${esc(c)}</button>`).join('');
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){$('chatIn').value=b.textContent;$('chatIn').focus()}};
 let chatCtl=null,pending=null;
 function renderChat(){const msgs=docs.chat?.msgs||[];const box=$('msgs');
- const html=(msgs.length?'':`<div class="msg assistant">Tell me your targets and how you like to eat — for example “2,300 kcal, 180 g protein, 3 meals and a snack, same breakfast every day, fish twice.” I’ll build the week from your recipe library, suggest new recipes if it’s thin, and keep staples on hand for quick meals.</div>`)
+ const html=(msgs.length?'':`<div class="msg assistant">Tell me how you like to eat — for example “3 meals and a snack, same breakfast every day, fish twice.” I’ll build the week from your recipe library with every meal at 30 g+ protein, 10 g+ fiber and balanced carbs and fat, suggest new recipes if it’s thin, and try to use up whole packages of what you buy.</div>`)
  +msgs.map(m=>`<div class="msg ${m.role}">${esc(m.text)}${m.note?`<span class="note">${esc(m.note)}</span>`:''}</div>`).join('')+(pending?`<div class="msg user">${esc(pending.text)}</div><div class="msg assistant" id="thinking">${esc(pending.status)}</div>`:'');
  if(box.dataset.h!==html){box.innerHTML=html;box.dataset.h=html;box.scrollTop=box.scrollHeight}}
-function libText(){const rs=recipes();return rs.length?rs.map(r=>{const m=recServ(r);return `${r._id} | ${r.name} | serves ${r.servings} | per serving ${R(m.kcal)} kcal P${R(m.p)} C${R(m.c)} F${R(m.f)} | ${(r.tags||[]).join(', ')}`}).join('\n'):'(library is empty)'}
-function foodText(){return allFoods().filter(f=>f.key!=='water').map(f=>`${f.key}: ${f.name} (${R(f.kcal)}/${f.p}/${f.c}/${f.f})`).join('\n')}
-function planText(p){return DAYS.map(([d,s])=>{const m=dayMac(p,d);return `${d}: `+SLOTS.map(([sl])=>{const e=p.days[d]?.[sl];if(!e)return `${sl}=empty`;if(e.recipe)return `${sl}={"recipe":"${e.recipe}","servings":${e.servings}} "${entryName(e)}"`;return `${sl}=${JSON.stringify({quick:e.quick,items:e.items})}`}).join('; ')+` | day total ${R(m.kcal)} kcal P${R(m.p)} C${R(m.c)} F${R(m.f)}`}).join('\n')}
-const RULES=`You are the meal-planning assistant inside a meal prep app. The person batch-cooks on the weekend and eats from the plan all week. You change the app's data by replying with ONLY one JSON object:
-{"reply": string, "targets": {"kcal":n,"p":n,"c":n,"f":n} or null, "plan": PLAN or null, "staples": [{"name":string,"qty":string,"food":food key or null}] or null, "newRecipes": [RECIPE] or null}
+function libText(){const rs=recipes();return rs.length?rs.map(r=>{const m=recServ(r);const ck=mealCheck(m);return `${r._id} | ${r.name} | serves ${r.servings} | per serving ${R(m.kcal)} kcal P${R(m.p)} C${R(m.c)} F${R(m.f)} fiber${R(m.fib)}${ck.length?' (misses: '+ck.join(', ')+')':''} | ${(r.tags||[]).join(', ')}`}).join('\n'):'(library is empty)'}
+function foodText(){return allFoods().filter(f=>f.key!=='water').map(f=>`${f.key}: ${f.name} (${R(f.kcal)}/${f.p}/${f.c}/${f.f}/${f.fib||0})`).join('\n')}
+function planText(p){return DAYS.map(([d,s])=>{const m=dayMac(p,d);return `${d}: `+SLOTS.map(([sl])=>{const e=p.days[d]?.[sl];if(!e)return `${sl}=empty`;const em=entryMac(e),ck=sl==='snack'?[]:mealCheck(em),mm=` [${R(em.kcal)} kcal P${R(em.p)} C${R(em.c)} F${R(em.f)} fiber${R(em.fib)}${ck.length?' MISSES: '+ck.join(', '):''}]`;if(e.recipe)return `${sl}=${JSON.stringify({recipe:e.recipe,servings:e.servings,...(e.sides?.length?{sides:e.sides}:{})})} "${entryName(e)}"${mm}`;return `${sl}=${JSON.stringify({quick:e.quick,items:e.items})}${mm}`}).join('; ')+` | day total per person ${R(m.kcal)} kcal P${R(m.p)} C${R(m.c)} F${R(m.f)} fiber${R(m.fib)}`}).join('\n')}
+function shopTotalsText(){const {groups}=shopData();const rows=[];for(const c in groups)for(const it of groups[c])if(it.g&&c!=='pantry_check')rows.push(`${it.name}: ${it.amt}`);return rows.join('\n')||'(nothing yet)'}
+const RULES=`You are the meal-planning assistant inside a meal prep app for a household. They batch-cook on the weekend and eat from the plan all week. You change the app's data by replying with ONLY one JSON object:
+{"reply": string, "plan": PLAN or null, "staples": [{"name":string,"qty":string,"food":food key or null}] or null, "newRecipes": [RECIPE] or null}
 Rules:
-- reply: plain text, under 130 words, no markdown. Say what you changed and the resulting average daily macros vs target, or answer the question.
+- reply: plain text, under 130 words, no markdown. Say what you changed and how the meals stack up against the meal rules, or answer the question.
 - plan: null if unchanged; otherwise the WHOLE week {"mon":{"breakfast":ENTRY|null,"lunch":ENTRY|null,"dinner":ENTRY|null,"snack":ENTRY|null},"tue":{...},...,"sun":{...}}.
-- ENTRY is {"recipe": recipe id, "servings": number in steps of 0.25} or, for a no-cook throw-together meal from staples, {"quick": short title, "items":[{"food": food key, "grams": number}]}.
+- The plan feeds PEOPLE people who all eat the same meals. ENTRY servings and grams are PER PERSON; the app multiplies by the number of people for shopping and prep.
+- ENTRY is {"recipe": recipe id, "servings": servings per person in steps of 0.25, "sides": optional [{"food": food key, "grams": per person}]} or, for a no-cook throw-together meal from staples, {"quick": short title, "items":[{"food": food key, "grams": per person}]}.
+- MEAL RULES (highest priority): every breakfast, lunch and dinner must give each person at least 30 g protein and at least 10 g fiber, with balanced carbs and fat (carbs 25–55% and fat 20–40% of the meal's calories). Snacks are flexible. Fix a recipe that falls short with servings or simple sides (e.g. raspberries, chia, ground flax, edamame, black beans, broccoli, Greek yogurt, egg whites), or a better recipe. The app shows each meal's exact macros and which rules it misses — use those numbers and fix every miss you can.
+- Calories: only aim at a calorie or macro total if the person asks for one; otherwise keep portions normal for an adult.
 - Use only recipe ids from the library (or the tempId of one of your newRecipes) and only food keys from the food list.
 - Make it batch-friendly: repeat recipes across days so each is cooked once in the weekend session; 2–4 different cooked recipes a week is typical. Cooked food keeps about 4 days, so for Fri–Sun prefer freezer-friendly recipes, a second mini-prep, or quick meals.
-- Hit the daily targets closely (calories and protein within ~5%) by adjusting servings and snacks. The app recalculates exact macros from ingredients and shows them to you next turn — use those numbers.
-- newRecipes: only when the library lacks what's needed or the person asks. RECIPE = {"tempId":"new1","name":string,"servings":n,"tags":[string],"ingredients":[{"name":string,"qty":number,"unit":"g|kg|oz|lb|ml|tsp|tbsp|cup|each|can","food":food key or null,"grams":number}],"steps":[string]}. Give realistic raw weights in grams for every ingredient. Steps should be clear and include temperatures and times.
-- staples: null if unchanged; else the whole list of fridge/pantry staples for quick meals, each with a shopping quantity like "1 dozen" or "2 lb".
-- targets: only when the person gives new daily targets.`;
+- Use up what they buy (low priority — never at the cost of meal quality, variety the person asked for, or the meal rules): groceries come in packages (a dozen eggs, a 5 oz bag of spinach, a bunch of cilantro, a can, a tub of yogurt, a pound of meat). Look at SHOPPING TOTALS and, when it's easy, pick or adjust recipes, sides and quick meals so partly used packages get used up — e.g. if one recipe uses 4 eggs, add egg dishes that use the rest of the dozen — and say briefly in reply what you did.
+- newRecipes: only when the library lacks what's needed or the person asks. RECIPE = {"tempId":"new1","name":string,"servings":n,"tags":[string],"ingredients":[{"name":string,"qty":number,"unit":"g|kg|oz|lb|ml|tsp|tbsp|cup|each|can","food":food key or null,"grams":number}],"steps":[string]}. New recipes must meet the meal rules per serving. Give realistic raw weights in grams for every ingredient. Steps should be clear and include temperatures and times.
+- staples: null if unchanged; else the whole list of fridge/pantry staples for quick meals, each with a shopping quantity like "1 dozen" or "2 lb".`;
 async function sendChat(text){if(!canWrite())return;const sample=await getSample();if(!sample){toast('AI isn’t available in this view');return}
  const p=plan();const msgs=(docs.chat?.msgs||[]).slice(-12);
  const turns=msgs.map(m=>({role:m.role,content:m.role==='user'?m.text:(m.text+(m.note?'\n['+m.note+']':''))}));while(turns.length&&turns[0].role!=='user')turns.shift();
- const ctx=`${RULES}\n\nTODAY: ${todayStr()} · WEEK OF: ${p.weekOf}\nDAILY TARGETS: ${p.targets.kcal} kcal, P${p.targets.p} g, C${p.targets.c} g, F${p.targets.f} g\n\nRECIPE LIBRARY (id | name | serves | macros per serving | tags):\n${libText()}\n\nCURRENT PLAN (exact macros):\n${planText(p)}\n\nSTAPLES: ${p.staples.map(s=>s.name+(s.qty?' ('+s.qty+')':'')).join('; ')||'none'}\n\nFOOD KEYS (key: name (kcal/P/C/F per 100 g)):\n${foodText()}\n\nMESSAGE FROM THE PERSON:\n${text}`;
+ const ctx=`${RULES}\n\nTODAY: ${todayStr()} · WEEK OF: ${p.weekOf}\nPEOPLE: ${p.people} (all macros below are per person)\n\nRECIPE LIBRARY (id | name | serves | macros per serving | tags):\n${libText()}\n\nCURRENT PLAN (exact macros per person):\n${planText(p)}\n\nSHOPPING TOTALS for the current plan, all people (amounts to buy):\n${shopTotalsText()}\n\nSTAPLES: ${p.staples.map(s=>s.name+(s.qty?' ('+s.qty+')':'')).join('; ')||'none'}\n\nFOOD KEYS (key: name (kcal/P/C/F/fiber per 100 g)):\n${foodText()}\n\nMESSAGE FROM THE PERSON:\n${text}`;
  turns.push({role:'user',content:ctx});
  pending={text,status:'Thinking…'};renderChat();$('send').disabled=true;$('stop').hidden=false;chatCtl=new AbortController();
  let out;try{out=await sample.json(turns,{cache:false,signal:chatCtl.signal,onText:()=>{if(pending&&pending.status!=='Writing your plan…'){pending.status='Writing your plan…';renderChat()}}})}
@@ -549,25 +561,25 @@ $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.pr
 $('stop').onclick=()=>chatCtl?.abort();
 function cleanIng(i){const food=foodBy(i.food)?i.food:matchFood(i.name);const unit=normUnit(i.unit);const qty=Number(i.qty)||0;const g=gramsFor(qty,unit,food)??(Number(i.grams)>0?Number(i.grams):null);return {name:String(i.name||'').slice(0,120),qty,unit,food:food||null,grams:g?Math.round(g*10)/10:null}}
 const newId=()=>'r_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const cleanItems=a=>Array.isArray(a)?a.filter(i=>foodBy(i?.food)&&Number(i.grams)>0).slice(0,6).map(i=>({food:i.food,grams:Math.round(Number(i.grams))})):[];
 function applyAI(o){const notes=[];const p=plan();const np={...p};const tmp={};
  if(Array.isArray(o.newRecipes))for(const r of o.newRecipes){if(!r?.name)continue;const id=newId();tmp[r.tempId||r.name]=id;put(id,{name:String(r.name).slice(0,120),servings:Math.max(Number(r.servings)||1,1),tags:[...(r.tags||[]).map(String).slice(0,6),'AI suggested'],ingredients:(r.ingredients||[]).map(cleanIng),steps:(r.steps||[]).map(String),created:Date.now()});notes.push('Added recipe: '+r.name)}
- if(o.targets&&typeof o.targets==='object'){const t=o.targets;np.targets={kcal:+t.kcal||p.targets.kcal,p:+t.p||p.targets.p,c:+t.c||p.targets.c,f:+t.f||p.targets.f};notes.push('Targets updated')}
  if(o.plan&&typeof o.plan==='object'){const days={};let n=0;for(const [d] of DAYS){const src=o.plan[d]||{};const dd={};for(const [sl] of SLOTS){const e=src[sl];if(!e)continue;
-   if(e.recipe){const id=docs[e.recipe]?e.recipe:tmp[e.recipe];if(id){dd[sl]={recipe:id,servings:Math.min(Math.max(Math.round((Number(e.servings)||1)*4)/4,0.25),8)};n++}}
-   else if(Array.isArray(e.items)){const items=e.items.filter(i=>foodBy(i.food)&&Number(i.grams)>0).map(i=>({food:i.food,grams:Math.round(Number(i.grams))}));if(items.length){dd[sl]={quick:String(e.quick||'Quick meal').slice(0,80),items};n++}}}
+   if(e.recipe){const id=docs[e.recipe]?e.recipe:tmp[e.recipe];if(id){dd[sl]={recipe:id,servings:Math.min(Math.max(Math.round((Number(e.servings)||1)*4)/4,0.25),8)};const sd=cleanItems(e.sides);if(sd.length)dd[sl].sides=sd;n++}}
+   else if(Array.isArray(e.items)){const items=cleanItems(e.items);if(items.length){dd[sl]={quick:String(e.quick||'Quick meal').slice(0,80),items};n++}}}
    if(Object.keys(dd).length)days[d]=dd}
   np.days=days;notes.push(`Plan updated (${n} meals)`)}
  if(Array.isArray(o.staples)){np.staples=o.staples.filter(s=>s?.name).map(s=>({name:String(s.name).slice(0,80),qty:String(s.qty||'').slice(0,40),food:foodBy(s.food)?s.food:matchFood(s.name)}));notes.push('Staples updated')}
- if(np.targets!==p.targets||np.days!==p.days||np.staples!==p.staples){undoPlan=JSON.parse(JSON.stringify(p));put('plan',np)}
+ if(np.days!==p.days||np.staples!==p.staples){undoPlan=JSON.parse(JSON.stringify(p));put('plan',np)}
  return notes.join(' · ')}
 
 // ---------- recipes ----------
 function renderRecipes(){const q=$('rq').value.trim().toLowerCase();const rs=recipes().filter(r=>!q||(r.name+' '+(r.tags||[]).join(' ')).toLowerCase().includes(q));
- if(!recipes().length){$('rlist').innerHTML=`<div class="empty-state"><h2>Your recipe library is empty</h2><p>Paste a recipe from anywhere and the AI will structure it, or type one in. Every ingredient is matched to a nutrition database so macros are calculated per serving.</p><div class="tools" style="justify-content:center"><button class="pri" id="e4">Create one with AI</button><button id="e1">Import a recipe</button><button id="e2">Type one in</button><button id="e3">Add 6 starter meal-prep recipes</button></div></div>`;$('e1').onclick=importDlg;$('e4').onclick=createDlg;$('e2').onclick=()=>editRecipe(null);$('e3').onclick=addStarters;return}
- $('rlist').innerHTML=`<div class="rlist">${rs.map(r=>{const m=recServ(r),u=unmatched(r);return `<button class="rcard" data-id="${esc(r._id)}"><h3>${esc(r.name)}</h3><span class="kc">${R(m.kcal)}</span> <span class="small muted">kcal per serving · serves ${esc(r.servings)}</span>${stack3(m)}${macLine(m)}<div style="margin-top:6px">${(r.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${u?`<span class="warn">${u} ingredient${u>1?'s':''} not counted</span>`:''}</div></button>`}).join('')}</div>${rs.length?'':'<p class="muted">No recipes match.</p>'}`}
+ if(!recipes().length){$('rlist').innerHTML=`<div class="empty-state"><h2>Your recipe library is empty</h2><p>Bring in your Plan to Eat recipes, paste a recipe from anywhere and the AI will structure it, or type one in. Every ingredient is matched to a nutrition database so macros are calculated per serving.</p><div class="tools" style="justify-content:center"><button class="pri" id="e5">Import from Plan to Eat</button><button id="e4">Create one with AI</button><button id="e1">Import a recipe</button><button id="e2">Type one in</button><button id="e3">Add 6 starter meal-prep recipes</button></div></div>`;$('e1').onclick=importDlg;$('e5').onclick=pteDlg;$('e4').onclick=createDlg;$('e2').onclick=()=>editRecipe(null);$('e3').onclick=addStarters;return}
+ $('rlist').innerHTML=`<div class="rlist">${rs.map(r=>{const m=recServ(r),u=unmatched(r);return `<button class="rcard" data-id="${esc(r._id)}"><h3>${esc(r.name)}</h3><span class="kc">${R(m.kcal)}</span> <span class="small muted">kcal per serving · serves ${esc(r.servings)}</span>${stack3(m)}${macLine(m)}<div style="margin-top:6px">${chkBadge(m)}</div><div style="margin-top:6px">${(r.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${u?`<span class="warn">${u} ingredient${u>1?'s':''} not counted</span>`:''}</div></button>`}).join('')}</div>${rs.length?'':'<p class="muted">No recipes match.</p>'}`}
 $('rq').oninput=renderRecipes;
 $('rlist').addEventListener('click',e=>{const b=e.target.closest('.rcard');if(b)editRecipe(b.dataset.id)});
-$('newR').onclick=()=>editRecipe(null);$('genR').onclick=createDlg;$('impR').onclick=importDlg;$('foodsB').onclick=foodsDlg;
+$('newR').onclick=()=>editRecipe(null);$('genR').onclick=createDlg;$('impR').onclick=importDlg;$('pteB').onclick=pteDlg;$('foodsB').onclick=foodsDlg;
 
 function foodOptions(sel){const c=new Set(Object.keys(custom()).filter(k=>!BMAP[k]));return `<option value="">— not matched (not counted) —</option>`+CATS.map(([ck,cn])=>{const fs=allFoods().filter(f=>(f.cat||'other')===ck);return fs.length?`<optgroup label="${cn}">${fs.map(f=>`<option value="${esc(f.key)}"${f.key===sel?' selected':''}>${esc(f.name)}${c.has(f.key)?' (yours)':''}</option>`).join('')}</optgroup>`:''}).join('')}
 let ed=null;
@@ -598,15 +610,15 @@ function rowChange(e){const tr=e.target.closest('tr[data-n]');if(!tr)return;cons
 dlg.addEventListener('input',e=>{if(ed&&e.target.closest('#erows'))rowChange(e)});
 dlg.addEventListener('change',e=>{if(ed&&e.target.closest('#erows'))rowChange(e)});
 dlg.addEventListener('click',e=>{const x=e.target.closest('#erows [data-x]');if(x){ed.r.ingredients.splice(+x.closest('tr').dataset.n,1);drawRows();drawEMac()}});
-function drawEMac(){const r=ed.r;const s=Math.max(+$('es').value||r.servings||1,1);const t=recTotal(r);const m={kcal:t.kcal/s,p:t.p/s,c:t.c/s,f:t.f/s};const u=unmatched(r);
- $('emac').innerHTML=`<div class="mbox"><div><b>${R(m.kcal)}</b><span>kcal / serving</span></div><div><b>${R(m.p)}g</b><span>protein</span></div><div><b>${R(m.c)}g</b><span>carbs</span></div><div><b>${R(m.f)}g</b><span>fat</span></div></div><p class="small" style="margin:6px 0 0">${R(t.kcal).toLocaleString()} kcal for the whole batch of ${s}. ${u?`<span class="warn">${u} ingredient${u>1?'s are':' is'} missing a match or grams and not counted.</span>`:'All ingredients counted.'}</p>${ed.target?`<p class="small" style="margin:4px 0 0">Your target per serving: ${[ed.target.kcal&&R(ed.target.kcal)+' kcal',ed.target.p&&`<span class="p">${R(ed.target.p)}g protein</span>`,ed.target.c&&`<span class="c">${R(ed.target.c)}g carbs</span>`,ed.target.f&&`<span class="f">${R(ed.target.f)}g fat</span>`].filter(Boolean).join(' · ')}. Adjust amounts here to fine-tune, then save.</p>`:''}`}
+function drawEMac(){const r=ed.r;const s=Math.max(+$('es').value||r.servings||1,1);const t=recTotal(r);const m={kcal:t.kcal/s,p:t.p/s,c:t.c/s,f:t.f/s,fib:t.fib/s};const u=unmatched(r);
+ $('emac').innerHTML=`<div class="mbox"><div><b>${R(m.kcal)}</b><span>kcal / serving</span></div><div><b>${R(m.p)}g</b><span>protein</span></div><div><b>${R(m.c)}g</b><span>carbs</span></div><div><b>${R(m.f)}g</b><span>fat</span></div><div><b>${R(m.fib)}g</b><span>fiber</span></div></div><div style="margin-top:6px">${chkBadge(m)}</div><p class="small" style="margin:6px 0 0">${R(t.kcal).toLocaleString()} kcal for the whole batch of ${s}. ${u?`<span class="warn">${u} ingredient${u>1?'s are':' is'} missing a match or grams and not counted.</span>`:'All ingredients counted.'}</p>${ed.target?`<p class="small" style="margin:4px 0 0">Your target per serving: ${[ed.target.kcal&&R(ed.target.kcal)+' kcal',ed.target.p&&`<span class="p">${R(ed.target.p)}g+ protein</span>`,ed.target.c&&`<span class="c">${R(ed.target.c)}g carbs</span>`,ed.target.f&&`<span class="f">${R(ed.target.f)}g fat</span>`,ed.target.fib&&`<span class="fb">${R(ed.target.fib)}g+ fiber</span>`].filter(Boolean).join(' · ')}. Adjust amounts here to fine-tune, then save.</p>`:''}`}
 async function estimateUnmatched(){const miss=ed.r.ingredients.filter(i=>i.name.trim()&&!foodBy(i.food));const noG=ed.r.ingredients.filter(i=>foodBy(i.food)&&!(i.grams>0));
  if(!miss.length&&!noG.length){toast('Everything is already matched');return}const sample=await getSample();if(!sample){toast('AI isn’t available in this view');return}
  const b=$('eai');b.disabled=true;b.textContent='Estimating…';
- try{const out=await sample.json(`For each ingredient below, give nutrition per 100 g of the ingredient as purchased/raw (use USDA FoodData Central values where possible), its typical grams per US cup and per single item, and the grams for the stated amount. Reply with ONLY a JSON array of objects: {"name": exact ingredient text as given, "food": short generic food name, "cat": one of produce|meat|dairy|grains|canned|frozen|pantry|spice|other, "kcal": n, "p": n, "c": n, "f": n, "cup": n or 0, "each": n or 0, "grams": grams for the stated amount}.\n\n${[...miss,...noG].map(i=>`- ${i.qty} ${i.unit} ${i.name}`).join('\n')}`);
+ try{const out=await sample.json(`For each ingredient below, give nutrition per 100 g of the ingredient as purchased/raw (use USDA FoodData Central values where possible), its typical grams per US cup and per single item, and the grams for the stated amount. Reply with ONLY a JSON array of objects: {"name": exact ingredient text as given, "food": short generic food name, "cat": one of produce|meat|dairy|grains|canned|frozen|pantry|spice|other, "kcal": n, "p": n, "c": n, "f": n, "fib": dietary fiber g, "cup": n or 0, "each": n or 0, "grams": grams for the stated amount}.\n\n${[...miss,...noG].map(i=>`- ${i.qty} ${i.unit} ${i.name}`).join('\n')}`);
   const items={...custom()};let n=0;
   for(const o of (Array.isArray(out)?out:[])){const i=[...miss,...noG].find(x=>x.name===o.name)||[...miss,...noG].find(x=>x.name.toLowerCase()===String(o.name||'').toLowerCase());if(!i)continue;
-   if(!foodBy(i.food)){const k='c_'+String(o.food||o.name).toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,40);if(!items[k]&&!BMAP[k])items[k]={name:String(o.food||o.name).slice(0,80),cat:CATS.some(c=>c[0]===o.cat)?o.cat:'other',kcal:+o.kcal||0,p:+o.p||0,c:+o.c||0,f:+o.f||0,cup:+o.cup||0,each:+o.each||0,can:0,alias:[String(o.food||o.name).toLowerCase()],ai:true};i.food=k}
+   if(!foodBy(i.food)){const k='c_'+String(o.food||o.name).toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,40);if(!items[k]&&!BMAP[k])items[k]={name:String(o.food||o.name).slice(0,80),cat:CATS.some(c=>c[0]===o.cat)?o.cat:'other',kcal:+o.kcal||0,p:+o.p||0,c:+o.c||0,f:+o.f||0,fib:+o.fib||0,cup:+o.cup||0,each:+o.each||0,can:0,alias:[String(o.food||o.name).toLowerCase()],ai:true};i.food=k}
    docs.foods={...(docs.foods||{}),items};
    const g=gramsFor(i.qty,i.unit,i.food)??(+o.grams||null);if(g)i.grams=Math.round(g*10)/10;n++}
   put('foods',{items});drawRows();drawEMac();toast(`Estimated ${n} ingredient${n===1?'':'s'} — check them in the ingredient database`)}
@@ -620,13 +632,68 @@ function importDlg(){openDlg(`<div class="dlg"><div class="head"><h2>Import a re
   catch(e){$('igo').disabled=false;$('ist').textContent=aiErr(e)}}}
 
 function foodsDlg(){let q='';const draw=()=>{const fs=allFoods().filter(f=>!q||f.name.toLowerCase().includes(q));
-  $('ft').innerHTML=fs.map(f=>`<tr data-k="${esc(f.key)}"><td>${esc(f.name)}${f.ai?' <span class="tag">AI estimate</span>':''}${custom()[f.key]&&f.builtin?' <span class="tag">edited</span>':''}</td>${['kcal','p','c','f','cup','each'].map(x=>`<td><input type="number" step="any" min="0" data-x="${x}" aria-label="${x}" value="${esc(f[x]??0)}"></td>`).join('')}</tr>`).join('')};
+  $('ft').innerHTML=fs.map(f=>`<tr data-k="${esc(f.key)}"><td>${esc(f.name)}${f.ai?' <span class="tag">AI estimate</span>':''}${custom()[f.key]&&f.builtin?' <span class="tag">edited</span>':''}</td>${['kcal','p','c','f','fib','cup','each'].map(x=>`<td><input type="number" step="any" min="0" data-x="${x}" aria-label="${x}" value="${esc(f[x]??0)}"></td>`).join('')}</tr>`).join('')};
  openDlg(`<div class="dlg"><div class="head"><h2>Ingredient database</h2><button class="ghost" id="dx">Close</button></div><p class="small muted" style="margin:0">Per 100 g. Built-in values are from USDA FoodData Central. Edit any number to match a package label — changes apply to every recipe using it.</p>
- <details><summary>Add an ingredient</summary><div class="targets" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));margin-top:8px"><div style="grid-column:span 2"><label for="nfn">Name</label><input id="nfn"></div><div><label for="nfc">Aisle</label><select id="nfc">${CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>${[['kcal','kcal'],['p','Protein g'],['c','Carbs g'],['f','Fat g'],['cup','g per cup'],['each','g each']].map(([k,l])=>`<div><label for="nf_${k}">${l}</label><input id="nf_${k}" type="number" step="any" min="0"></div>`).join('')}</div><button class="pri" id="nfa">Add ingredient</button></details>
- <input type="search" id="fq" placeholder="Search ingredients" aria-label="Search ingredients"><div class="scroll" style="max-height:50vh;overflow-y:auto"><table class="foodt"><thead><tr><th>Ingredient</th><th>kcal</th><th>P</th><th>C</th><th>F</th><th>g/cup</th><th>g each</th></tr></thead><tbody id="ft"></tbody></table></div></div>`);
+ <details><summary>Add an ingredient</summary><div class="targets" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));margin-top:8px"><div style="grid-column:span 2"><label for="nfn">Name</label><input id="nfn"></div><div><label for="nfc">Aisle</label><select id="nfc">${CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>${[['kcal','kcal'],['p','Protein g'],['c','Carbs g'],['f','Fat g'],['fib','Fiber g'],['cup','g per cup'],['each','g each']].map(([k,l])=>`<div><label for="nf_${k}">${l}</label><input id="nf_${k}" type="number" step="any" min="0"></div>`).join('')}</div><button class="pri" id="nfa">Add ingredient</button></details>
+ <input type="search" id="fq" placeholder="Search ingredients" aria-label="Search ingredients"><div class="scroll" style="max-height:50vh;overflow-y:auto"><table class="foodt"><thead><tr><th>Ingredient</th><th>kcal</th><th>P</th><th>C</th><th>F</th><th>Fiber</th><th>g/cup</th><th>g each</th></tr></thead><tbody id="ft"></tbody></table></div></div>`);
  draw();$('dx').onclick=closeDlg;$('fq').oninput=e=>{q=e.target.value.toLowerCase();draw()};
  $('ft').onchange=e=>{const tr=e.target.closest('tr');const k=tr.dataset.k,x=e.target.dataset.x;const items={...custom()};const base=items[k]||{};items[k]={...base,[x]:+e.target.value||0};if(!BMAP[k]&&!items[k].name)items[k].name=k;put('foods',{items})};
- $('nfa').onclick=()=>{const n=$('nfn').value.trim();if(!n){toast('Give it a name');return}const k='c_'+n.toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,40)+'_'+Math.random().toString(36).slice(2,5);const items={...custom(),[k]:{name:n,cat:$('nfc').value,kcal:+$('nf_kcal').value||0,p:+$('nf_p').value||0,c:+$('nf_c').value||0,f:+$('nf_f').value||0,cup:+$('nf_cup').value||0,each:+$('nf_each').value||0,can:0,alias:[n.toLowerCase()]}};put('foods',{items});$('nfn').value='';draw();toast('Added '+n)}}
+ $('nfa').onclick=()=>{const n=$('nfn').value.trim();if(!n){toast('Give it a name');return}const k='c_'+n.toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,40)+'_'+Math.random().toString(36).slice(2,5);const items={...custom(),[k]:{name:n,cat:$('nfc').value,kcal:+$('nf_kcal').value||0,p:+$('nf_p').value||0,c:+$('nf_c').value||0,f:+$('nf_f').value||0,fib:+$('nf_fib').value||0,cup:+$('nf_cup').value||0,each:+$('nf_each').value||0,can:0,alias:[n.toLowerCase()]}};put('foods',{items});$('nfn').value='';draw();toast('Added '+n)}}
+
+// ---------- Plan to Eat (CSV) import ----------
+function parseCSV(t){t=String(t).replace(/^\uFEFF/,'');const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch;continue}
+  if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=ch}
+ if(f!==''||row.length){row.push(f);rows.push(row)}
+ return rows.filter(r=>r.some(c=>c.trim()))}
+function pteRecipes(text){const rows=parseCSV(text);if(rows.length<2)return [];const h=rows[0].map(x=>x.trim().toLowerCase());
+ const col=(...ns)=>{for(const n of ns){const i=h.findIndex(x=>x===n);if(i>=0)return i}for(const n of ns){const i=h.findIndex(x=>x.includes(n));if(i>=0)return i}return -1};
+ const C={title:col('title','name','recipe'),ing:col('ingredients','ingredient'),dir:col('directions','instructions','method','steps'),serv:col('servings','yield','serves'),course:col('course','category'),cuisine:col('cuisine'),tags:col('tags','tag'),src:col('url','source'),notes:col('notes','description')};
+ if(C.title<0||C.ing<0)return null;
+ const g=(r,i)=>i>=0?String(r[i]??'').trim():'';
+ return rows.slice(1).map(r=>{const name=g(r,C.title);if(!name)return null;
+  const lines=g(r,C.ing).split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const ingredients=lines.filter(l=>!/:$/.test(l)).map(parseLine).filter(Boolean).map(x=>({...x,grams:x.grams!=null?Math.round(x.grams*10)/10:null}));
+  const steps=g(r,C.dir).split(/\r?\n/).map(l=>l.replace(/^\s*(step\s*)?\d+[.):]\s*/i,'').trim()).filter(Boolean);
+  const sv=(g(r,C.serv).match(/\d+(\.\d+)?/)||[])[0];
+  const tags=[...new Set([g(r,C.course),g(r,C.cuisine),...g(r,C.tags).split(/[,;]/)].map(x=>x.trim().toLowerCase()).filter(x=>x&&x.length<30))].slice(0,6);
+  const src=g(r,C.src),notes=g(r,C.notes);
+  return {name:name.slice(0,120),servings:Math.max(Math.round(+sv||4),1),tags,ingredients,steps,...(src?{source:src.slice(0,500)}:{}),...(notes?{notes:notes.slice(0,2000)}:{})}}).filter(Boolean)}
+function pteDlg(){openDlg(`<div class="dlg"><div class="head"><h2>Import from Plan to Eat</h2><button class="ghost" id="dx">Close</button></div>
+ <ol class="small" style="margin:0;padding-left:20px"><li>On plantoeat.com, open your account menu → <b>My Account</b>, then <b>Export My Recipes</b> and choose <b>.csv</b>.</li><li>Choose that file here. You’ll see every recipe before anything is added.</li></ol>
+ <label class="btn" style="display:inline-flex;align-items:center;align-self:flex-start;color:var(--ink);font:600 15px/1 Inter,sans-serif">Choose CSV file<input id="ptef" type="file" accept=".csv,text/csv" hidden></label>
+ <div id="ptev"></div></div>`);
+ $('dx').onclick=closeDlg;
+ $('ptef').onchange=async e=>{const file=e.target.files[0];if(!file)return;let rs;try{rs=pteRecipes(await file.text())}catch(err){rs=null}
+  if(!rs){$('ptev').innerHTML='<p class="warn">That file doesn’t look like a recipe export — it needs at least a Title and an Ingredients column.</p>';return}
+  if(!rs.length){$('ptev').innerHTML='<p class="warn">No recipes found in that file.</p>';return}
+  const have=new Set(recipes().map(r=>r.name.trim().toLowerCase()));
+  const sel=rs.map(r=>!have.has(r.name.trim().toLowerCase()));
+  const um=r=>r.ingredients.filter(i=>!foodBy(i.food)||!(i.grams>0)).length;
+  const draw=()=>{const n=sel.filter(Boolean).length;$('ptev').innerHTML=`<p class="small" style="margin:0">${rs.length} recipe${rs.length>1?'s':''} found${sel.some(x=>!x)?' · ones already in your library are unticked':''}. Ingredients are matched to the nutrition database; the AI estimates the rest.</p>
+   <div class="tools" style="margin:8px 0"><button id="pa">Select all</button><button id="pn">Select none</button></div>
+   <div class="scroll" style="max-height:44vh;overflow-y:auto"><table class="ptetbl"><thead><tr><th></th><th>Recipe</th><th>Serves</th><th>Ingredients</th><th>Need AI</th></tr></thead><tbody>${rs.map((r,i)=>`<tr><td><input type="checkbox" data-i="${i}"${sel[i]?' checked':''} aria-label="Import ${esc(r.name)}" style="min-height:auto;width:auto"></td><td>${esc(r.name)}${have.has(r.name.trim().toLowerCase())?' <span class="tag">already in library</span>':''}</td><td>${r.servings}</td><td>${r.ingredients.length}</td><td>${um(r)||'—'}</td></tr>`).join('')}</tbody></table></div>
+   <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="pai" checked style="min-height:auto;width:auto"> Estimate unmatched ingredients with AI</label>
+   <div class="tools" style="margin:0"><span class="grow small muted" id="pst"></span><button class="pri" id="pgo"${n?'':' disabled'}>Import ${n} recipe${n===1?'':'s'}</button></div>`;
+   $('pa').onclick=()=>{sel.fill(true);draw()};$('pn').onclick=()=>{sel.fill(false);draw()};
+   $('ptev').querySelector('tbody').onchange=ev=>{const i=ev.target.dataset.i;if(i!=null){sel[+i]=ev.target.checked;const c=sel.filter(Boolean).length;$('pgo').textContent=`Import ${c} recipe${c===1?'':'s'}`;$('pgo').disabled=!c}};
+   $('pgo').onclick=()=>pteImport(rs.filter((r,i)=>sel[i]),$('pai').checked)};
+  draw()}}
+async function pteImport(list,useAI){if(!canWrite()||!list.length)return;$('pgo').disabled=true;const st=t=>{const el=document.getElementById('pst');if(el)el.textContent=t};
+ if(useAI){const sample=await getSample();const need=[];const seen=new Map();const kf=i=>`${i.qty}|${i.unit}|${i.name.toLowerCase()}`;
+  for(const r of list)for(const i of r.ingredients)if(i.name&&(!foodBy(i.food)||!(i.grams>0))){const k=kf(i);if(!seen.has(k)){seen.set(k,need.length);need.push(i)}}
+  if(sample&&need.length){const items={...custom()};const CH=60;
+   for(let a=0;a<need.length;a+=CH){const part=need.slice(a,a+CH);st(`Estimating ingredients with AI… ${Math.min(a+CH,need.length)} of ${need.length}`);
+    try{const out=await sample.json(`For each numbered ingredient below, pick the matching food key from the list, or, if none fits, give nutrition per 100 g as purchased/raw (USDA FoodData Central values where possible). Also give the grams for the stated amount and typical grams per US cup and per single item. Reply with ONLY a JSON array of objects: {"n": the number, "key": food key from the list or null, "food": short generic food name, "cat": one of produce|meat|dairy|grains|canned|frozen|pantry|spice|other, "kcal": n, "p": n, "c": n, "f": n, "fib": dietary fiber g, "cup": n or 0, "each": n or 0, "grams": grams for the stated amount}. Use 0 grams for "to taste" items.\n\nFOOD KEYS:\n${allFoods().map(f=>f.key+': '+f.name).join('\n')}\n\nINGREDIENTS:\n${part.map((i,n)=>`${n+1}. ${i.qty} ${i.unit} ${i.name}`).join('\n')}`);
+     for(const o of (Array.isArray(out)?out:[])){const i=part[(+o.n||0)-1];if(!i)continue;
+      if(!foodBy(i.food)){if(o.key&&foodBy(o.key))i.food=o.key;else if(o.food||o.kcal!=null){const k='c_'+String(o.food||i.name).toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,40);if(!items[k]&&!BMAP[k])items[k]={name:String(o.food||i.name).slice(0,80),cat:CATS.some(c=>c[0]===o.cat)?o.cat:'other',kcal:+o.kcal||0,p:+o.p||0,c:+o.c||0,f:+o.f||0,fib:+o.fib||0,cup:+o.cup||0,each:+o.each||0,can:0,alias:[String(o.food||i.name).toLowerCase()],ai:true};i.food=k;docs.foods={...(docs.foods||{}),items}}}
+      const g=gramsFor(i.qty,i.unit,i.food)??(+o.grams>0?+o.grams:null);if(g)i.grams=Math.round(g*10)/10}}
+    catch(e){if(['sampling_disabled','session_expired','not_granted'].includes(e?.code)){toast(aiErr(e)+' Importing without estimates.');break}}}
+   if(Object.keys(items).length)put('foods',{items});
+   for(const r of list)for(const i of r.ingredients){const j=seen.get(kf(i));if(j!=null&&need[j]!==i){i.food=need[j].food;i.grams=need[j].grams}}}}
+ let n=0;for(const r of list){put(newId(),{...r,tags:[...r.tags,'plan to eat'].slice(0,7),created:Date.now()});n++}
+ closeDlg();toast(`Imported ${n} recipe${n===1?'':'s'}`);location.hash='#recipes'}
 
 const CKEY='mealprep.create.v1';
 function createDlg(){let v={};try{v=JSON.parse(localStorage.getItem(CKEY)||'{}')}catch(e){}
@@ -635,22 +702,22 @@ function createDlg(){let v={};try{v=JSON.parse(localStorage.getItem(CKEY)||'{}')
  <p class="small muted" style="margin:0">Fill in what matters and leave the rest blank. You’ll review the recipe, with macros calculated from its ingredients, before it’s saved.</p>
  <div class="targets" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin:0">
   <div><label for="cMeal">Meal</label><select id="cMeal">${['Any','Breakfast','Lunch','Dinner','Snack','Dessert'].map(m=>`<option${(v.cMeal||'Any')===m?' selected':''}>${m}</option>`).join('')}</select></div>
-  ${f('cServ','Servings','number','4','4')}${f('cK','Calories / serving','number','e.g. 550')}${f('cP','Protein g','number','e.g. 45')}${f('cC','Carbs g','number','optional')}${f('cF','Fat g','number','optional')}${f('cT','Max active time, min','number','e.g. 30')}
+  ${f('cServ','Servings','number','4','4')}${f('cK','Calories / serving','number','e.g. 550')}${f('cP','Protein g, at least','number','30','30')}${f('cFib','Fiber g, at least','number','10','10')}${f('cC','Carbs g','number','optional')}${f('cF','Fat g','number','optional')}${f('cT','Max active time, min','number','e.g. 30')}
  </div>
  <div class="row2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${f('cCui','Cuisine or style','text','e.g. Mexican, Mediterranean')}${f('cUse','Use these ingredients','text','e.g. chicken thighs, rice')}${f('cAvoid','Avoid','text','e.g. dairy, mushrooms')}</div>
  <div><label for="cNote">Anything else</label><textarea id="cNote" rows="2" placeholder="e.g. freezer-friendly, one pan, kid-friendly, reheats well for lunches">${esc(v.cNote||'')}</textarea></div>
  <div class="tools" style="margin:0"><span class="grow small muted" id="cst"></span><button id="cstop" hidden>Stop</button><button class="pri" id="cgo">Create recipe</button></div></div>`);
  $('dx').onclick=closeDlg;let ctl;$('cstop').onclick=()=>ctl?.abort();
- $('cgo').onclick=async()=>{const g=id=>$(id).value.trim();const vals={};for(const id of ['cMeal','cServ','cK','cP','cC','cF','cT','cCui','cUse','cAvoid','cNote'])vals[id]=g(id);try{localStorage.setItem(CKEY,JSON.stringify(vals))}catch(e){}
+ $('cgo').onclick=async()=>{const g=id=>$(id).value.trim();const vals={};for(const id of ['cMeal','cServ','cK','cP','cFib','cC','cF','cT','cCui','cUse','cAvoid','cNote'])vals[id]=g(id);try{localStorage.setItem(CKEY,JSON.stringify(vals))}catch(e){}
   const sample=await getSample();if(!sample){$('cst').textContent='AI isn’t available in this view.';return}
-  const serv=Math.max(+vals.cServ||4,1);const tgt={kcal:+vals.cK||0,p:+vals.cP||0,c:+vals.cC||0,f:+vals.cF||0};
-  const crit=[vals.cMeal!=='Any'&&'Meal: '+vals.cMeal,'Servings: '+serv,tgt.kcal&&`Calories per serving: ${tgt.kcal}`,tgt.p&&`Protein per serving: ${tgt.p} g`,tgt.c&&`Carbs per serving: ${tgt.c} g`,tgt.f&&`Fat per serving: ${tgt.f} g`,vals.cT&&`Active cooking time at most ${vals.cT} minutes`,vals.cCui&&'Cuisine/style: '+vals.cCui,vals.cUse&&'Must use: '+vals.cUse,vals.cAvoid&&'Must NOT contain: '+vals.cAvoid,vals.cNote&&'Other: '+vals.cNote].filter(Boolean).join('\n');
+  const serv=Math.max(+vals.cServ||4,1);const tgt={kcal:+vals.cK||0,p:+vals.cP||0,c:+vals.cC||0,f:+vals.cF||0,fib:+vals.cFib||0};
+  const crit=[vals.cMeal!=='Any'&&'Meal: '+vals.cMeal,'Servings: '+serv,tgt.kcal&&`Calories per serving: ${tgt.kcal}`,tgt.p&&`Protein per serving: at least ${tgt.p} g`,tgt.fib&&`Fiber per serving: at least ${tgt.fib} g`,'Balanced carbs and fat: carbs 25–55% and fat 20–40% of calories',tgt.c&&`Carbs per serving: ${tgt.c} g`,tgt.f&&`Fat per serving: ${tgt.f} g`,vals.cT&&`Active cooking time at most ${vals.cT} minutes`,vals.cCui&&'Cuisine/style: '+vals.cCui,vals.cUse&&'Must use: '+vals.cUse,vals.cAvoid&&'Must NOT contain: '+vals.cAvoid,vals.cNote&&'Other: '+vals.cNote].filter(Boolean).join('\n');
   const avoidLib=recipes().map(r=>r.name).join('; ');
   $('cgo').disabled=true;$('cstop').hidden=false;$('cst').textContent='Creating your recipe… usually under a minute.';ctl=new AbortController();
-  try{const o=await sample.json(`Create one original, tasty, practical home recipe that meets these criteria:\n${crit}\n\nHit the macro numbers per serving as closely as you can: choose ingredients and raw gram amounts, then add up the macros from the per-100 g values in the food list below, and adjust amounts until the per-serving totals are within about 5% of each target given. Prefer ingredients from the food list and set "food" to its key; use null only if nothing fits. Make it suit batch cooking and reheating unless the criteria say otherwise. Don't repeat any of these existing recipes: ${avoidLib||'none'}.\nReply with ONLY JSON: {"name":string,"servings":${serv},"tags":[up to 4 short tags],"ingredients":[{"name":string,"qty":number,"unit":"g|kg|oz|lb|ml|tsp|tbsp|cup|each|can|pinch","food":key or null,"grams":number}],"steps":[string with temperatures and times]}\n\nFOOD LIST (key: name (kcal/P/C/F per 100 g)):\n${foodText()}`,{cache:false,signal:ctl.signal});
+  try{const o=await sample.json(`Create one original, tasty, practical home recipe that meets these criteria:\n${crit}\n\nHit the macro numbers per serving as closely as you can: choose ingredients and raw gram amounts, then add up the macros from the per-100 g values in the food list below, and adjust amounts until the per-serving totals are within about 5% of each target given. Prefer ingredients from the food list and set "food" to its key; use null only if nothing fits. Make it suit batch cooking and reheating unless the criteria say otherwise. Don't repeat any of these existing recipes: ${avoidLib||'none'}.\nReply with ONLY JSON: {"name":string,"servings":${serv},"tags":[up to 4 short tags],"ingredients":[{"name":string,"qty":number,"unit":"g|kg|oz|lb|ml|tsp|tbsp|cup|each|can|pinch","food":key or null,"grams":number}],"steps":[string with temperatures and times]}\n\nFOOD LIST (key: name (kcal/P/C/F/fiber per 100 g)):\n${foodText()}`,{cache:false,signal:ctl.signal});
    const r={name:String(o.name||'New recipe').slice(0,120),servings:serv,tags:[...(o.tags||[]).map(String).slice(0,4),'AI created'],ingredients:(o.ingredients||[]).map(cleanIng),steps:(o.steps||[]).map(String)};
    if(tgt.kcal){const m=recServ(r);if(m.kcal>0&&Math.abs(m.kcal-tgt.kcal)/tgt.kcal>0.06)scaleRecipe(r,tgt.kcal/m.kcal)}
-   editRecipe(null,r,tgt.kcal||tgt.p||tgt.c||tgt.f?tgt:null)}
+   editRecipe(null,r,tgt.kcal||tgt.p||tgt.c||tgt.f||tgt.fib?tgt:null)}
   catch(e){if(document.getElementById('cgo')){$('cgo').disabled=false;$('cstop').hidden=true;$('cst').textContent=e?.code==='cancelled'?'':aiErr(e)}}}}
 function scaleRecipe(r,k){for(const i of r.ingredients){if(i.food==='salt'||i.food==='spice'){continue}let q=i.qty*k;q=['each','can'].includes(i.unit)?Math.max(Math.round(q*2)/2,0.5):Math.round(q*100)/100;const ratio=i.qty?q/i.qty:k;i.qty=q;const g=gramsFor(q,i.unit,i.food);i.grams=g!=null?Math.round(g*10)/10:(i.grams?Math.round(i.grams*ratio*10)/10:null)}}
 const STARTERS=[
@@ -666,8 +733,10 @@ function addStarters(){if(!canWrite())return;for(const [name,servings,tags,ings,
 // ---------- shopping ----------
 function planUse(){const p=plan();const use={},quick=[];
  for(const [d,,dn] of DAYS)for(const [sl,sn] of SLOTS){const e=p.days[d]?.[sl];if(!e)continue;
-  if(e.recipe&&docs[e.recipe]){(use[e.recipe]||(use[e.recipe]={servings:0,when:[]})).servings+=e.servings||1;use[e.recipe].when.push(`${dn.slice(0,3)} ${sn.toLowerCase()}${e.servings!==1?' ×'+e.servings:''}`)}
-  else if(e.items)quick.push({...e,when:`${dn.slice(0,3)} ${sn.toLowerCase()}`})}
+  const when=`${dn.slice(0,3)} ${sn.toLowerCase()}`;
+  if(e.recipe&&docs[e.recipe]){(use[e.recipe]||(use[e.recipe]={servings:0,when:[]})).servings+=(e.servings||1)*p.people;use[e.recipe].when.push(when+(e.servings!==1?' ×'+e.servings+' each':''))}
+  if(e.items)quick.push({...e,items:e.items.map(i=>({...i,grams:i.grams*p.people})),when});
+  if(e.recipe&&e.sides?.length)quick.push({quick:'Sides with '+(docs[e.recipe]?.name||'a meal'),side:true,items:e.sides.map(i=>({...i,grams:i.grams*p.people})),when})}
  return {use,quick}}
 const COUNT=new Set(['egg','avocado','banana','apple','onion','bell_pepper','tomato','sweet_potato','potato','carrot','zucchini','cucumber','lemon_juice','lime_juice','tortilla','corn_tortilla','cauliflower','romaine','cabbage','bread']);
 function fmtAmt(f,g){if(f?.can&&g>=f.can*0.6)return `${Math.ceil(g/f.can-0.15)} can${Math.ceil(g/f.can-0.15)>1?'s':''}`;
@@ -677,11 +746,11 @@ function fmtAmt(f,g){if(f?.can&&g>=f.can*0.6)return `${Math.ceil(g/f.can-0.15)} 
 function shopData(){const {use,quick}=planUse();const map={};
  const addI=(k,name,food,g,txt,src)=>{const it=map[k]||(map[k]={name,food,g:0,txt:[],src:new Set()});if(g)it.g+=g;else if(txt)it.txt.push(txt);it.src.add(src)};
  for(const id in use){const r=docs[id],mult=use[id].servings/Math.max(r.servings,1);for(const i of r.ingredients||[]){if(i.food==='water')continue;const f=foodBy(i.food);const k=f?f.key:'n:'+i.name.toLowerCase();addI(k,f?f.name:i.name,f?.key,i.grams>0?i.grams*mult:0,`${Math.round(i.qty*mult*100)/100} ${i.unit}`,r.name)}}
- for(const q of quick)for(const it of q.items){const f=foodBy(it.food);if(f)addI(f.key,f.name,f.key,it.grams,'',q.quick)}
+ for(const q of quick)for(const it of q.items){const f=foodBy(it.food);if(f)addI(f.key,f.name,f.key,it.grams,'',q.side?'sides':q.quick)}
  const groups={};for(const k in map){const it=map[k],f=foodBy(it.food);const cat=f?(['spice'].includes(f.cat)||(f.cat==='pantry'&&['olive_oil','soy_sauce','vinegar','salt','honey','sugar','cornstarch','flour','mustard','hot_sauce','maple'].includes(f.key))?'pantry_check':f.cat):'other';(groups[cat]||(groups[cat]=[])).push({k,...it,amt:it.g?fmtAmt(f,it.g):it.txt.join(' + '),src:[...it.src]})}
  return {groups,staples:plan().staples,n:Object.keys(use).length+quick.length}}
 function renderShop(){const p=plan(),{groups,staples,n}=shopData();const ch=docs.checks?.week===p.weekOf?docs.checks.items||{}:{};
- $('shopNote').textContent=n?`For the week of ${new Date(p.weekOf+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric'})}: everything in the planned recipes at their batch sizes, plus your staples. Tick things off as you shop or if you already have them.`:'';
+ $('shopNote').textContent=n?`For the week of ${new Date(p.weekOf+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric'})}, for ${p.people} ${p.people>1?'people':'person'}: everything in the planned recipes at their batch sizes, plus sides and your staples. Tick things off as you shop or if you already have them.`:'';
  if(!n&&!staples.length){$('shop').innerHTML=`<div class="empty-state"><h2>Nothing to buy yet</h2><p>Plan some meals and the list builds itself, combining the same ingredient across recipes.</p></div>`;return}
  const order=[...CATS.map(c=>c[0]).filter(c=>c!=='spice'&&c!=='other'),'other','pantry_check'];const lab={...Object.fromEntries(CATS),pantry_check:'Pantry — check you have'};
  const item=(k,nm,amt,sub)=>`<label class="item ${ch[k]?'done':''}"><input type="checkbox" data-k="${esc(k)}"${ch[k]?' checked':''}><span class="nm">${esc(nm)}${sub?`<span class="for">${esc(sub)}</span>`:''}</span><span class="amt">${esc(amt)}</span></label>`;
@@ -692,13 +761,13 @@ function shopText(){const {groups,staples}=shopData();const lab={...Object.fromE
 $('copyShop').onclick=async()=>{const t=shopText();try{await navigator.clipboard.writeText(t);toast('Shopping list copied')}catch(e){openDlg(`<div class="dlg"><div class="head"><h2>Copy your list</h2><button class="ghost" id="dx">Close</button></div><textarea rows="16" readonly id="cpt">${esc(t)}</textarea></div>`);$('dx').onclick=closeDlg;$('cpt').select()}};
 
 // ---------- bulk prep ----------
-function planSig(){const {use,quick}=planUse();return JSON.stringify([Object.keys(use).sort().map(id=>[id,use[id].servings,docs[id]?.updated||docs[id]?.created||0]),quick.map(q=>q.quick)])}
+function planSig(){const {use,quick}=planUse();return JSON.stringify([Object.keys(use).sort().map(id=>[id,use[id].servings,docs[id]?.updated||docs[id]?.created||0]),quick.map(q=>q.quick+q.items.map(i=>i.food+i.grams).join()),plan().people])}
 let prepCtl=null,prepBusy='';
 async function genPrep(){if(!canWrite())return;const {use,quick}=planUse();if(!Object.keys(use).length){toast('Plan some recipes first');return}
  const sample=await getSample();if(!sample){toast('AI isn’t available in this view');return}
  const recs=Object.keys(use).map(id=>{const r=docs[id],m=use[id].servings/Math.max(r.servings,1);return `## ${r.name} — make ${use[id].servings} servings (${Math.round(m*100)/100}× the recipe)\nIngredients at batch size: ${(r.ingredients||[]).map(i=>`${Math.round(i.qty*m*100)/100} ${i.unit} ${i.name}${i.grams?` (${R(i.grams*m)} g)`:''}`).join('; ')}\nOriginal steps: ${(r.steps||[]).map((s,n)=>`${n+1}. ${s}`).join(' ')}\nEaten: ${use[id].when.join(', ')}`}).join('\n\n');
- const qs=quick.length?quick.map(q=>`${q.when}: ${q.quick} (${q.items.map(i=>(foodBy(i.food)?.name||i.food)+' '+i.grams+' g').join(', ')})`).join('\n'):'none';
- const prompt=`Write a weekend bulk meal-prep session that cooks every recipe below at once, at the batch sizes given, as ONE combined, efficient set of instructions. Work like a line cook: preheat first; start the longest and hands-off cooks early (oven, grains, simmering); group all shared chopping together and give totals with the split (e.g. "Dice 3 onions: 2 for X, 1 for Y"); run oven and stovetop in parallel and use waiting time for the next task; clean as you go; finish with cooling, portioning into containers by day, and labelling. Note anything to keep separate or freeze (meals eaten 4+ days after prep day should go in the freezer and move to the fridge the night before). Each step is one or two sentences, names the recipe(s) it serves, and gives temperatures and food-safe doneness. Assume a home kitchen with one oven and four burners. Times in "start" are minutes from the start, as H:MM.
+ const qs=quick.length?quick.filter(q=>!q.side).map(q=>`${q.when}: ${q.quick} (${q.items.map(i=>(foodBy(i.food)?.name||i.food)+' '+i.grams+' g').join(', ')})`).join('\n'):'none';
+ const prompt=`Write a weekend bulk meal-prep session that cooks every recipe below at once, at the batch sizes given, as ONE combined, efficient set of instructions. Work like a line cook: preheat first; start the longest and hands-off cooks early (oven, grains, simmering); group all shared chopping together and give totals with the split (e.g. "Dice 3 onions: 2 for X, 1 for Y"); run oven and stovetop in parallel and use waiting time for the next task; clean as you go; finish with cooling, portioning into containers by day, and labelling. Note anything to keep separate or freeze (meals eaten 4+ days after prep day should go in the freezer and move to the fridge the night before). Each step is one or two sentences, names the recipe(s) it serves, and gives temperatures and food-safe doneness. Assume a home kitchen with one oven and four burners. Servings are totals for the household (${plan().people} ${plan().people>1?'people':'person'} eating the same meals). Times in "start" are minutes from the start, as H:MM.
 Reply with ONLY JSON: {"totalMinutes":n,"equipment":[string],"phases":[{"title":string,"start":"0:00","minutes":n,"steps":[{"text":string,"recipes":[recipe names],"minutes":n}]}],"portioning":[{"recipe":string,"containers":n,"for":string}],"storage":[string]}
 
 RECIPES AT BATCH SIZE:
@@ -741,7 +810,7 @@ $('hhB').onclick=async()=>{const {data:mem}=await sb.from('mp_members').select('
 const VIEWS=['plan','recipes','shopping','prep'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'plan';for(const x of VIEWS)$('v-'+x).hidden=x!==v;for(const a of $('tabs').querySelectorAll('a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)}
 addEventListener('hashchange',route);
-function renderAll(){renderSummary();renderWeek();renderChat();renderRecipes();renderShop();renderPrep()}
+function renderAll(){renderWeek();renderChat();renderRecipes();renderShop();renderPrep()}
 route();renderAll();boot();
 }
 </script>

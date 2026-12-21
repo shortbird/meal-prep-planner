@@ -33,6 +33,14 @@ Server code is kept in `supabase/` for reference. Both the migration and the fun
 
 Open the site and add it to the home screen: in Safari, Share → Add to Home Screen; in Chrome, the menu → Add to Home screen. It then opens full screen like an app.
 
+## Importing from Plan to Eat
+
+On plantoeat.com open the account menu, then My Account, then Export My Recipes, and choose .csv. In the app go to Recipes, then Import from Plan to Eat, and pick the file. You see every recipe before anything is added. Ingredients are matched to the built-in nutrition data, and the AI estimates the ones that don't match.
+
+## Meal rules
+
+Plans default to 2 people. Macros are shown per person, and the shopping list and prep cover everyone. Each breakfast, lunch and dinner aims for at least 30 g protein, at least 10 g fiber, and balanced carbs and fat (carbs 25–55% and fat 20–40% of calories). Every meal shows whether it meets these. The AI planner treats the rules as its top priority. As a low priority, it also tries to use up whole packages of what you buy.
+
 ## Backups
 
 **Household → Download backup** saves everything as a JSON file. **Restore backup** adds items from a file back in.
