@@ -779,17 +779,26 @@ const PANTRY_CHECK=['olive_oil','soy_sauce','vinegar','salt','honey','sugar','co
 // true when the name is really that food ("Apples", "Greek yogurt"), not just containing it ("Rice cakes")
 function namesFood(name,f){const head=' '+String(name||'').split(',')[0].toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9% ]/g,' ').replace(/\s+/g,' ').trim()+' ';return (f.alias||[]).some(a=>{a=a.toLowerCase();return [a,a+'s',a+'es'].some(v=>head.endsWith(' '+v+' '))})}
 const extras=()=>docs.extras?.week===plan().weekOf?docs.extras.items||[]:[];
+// Shopping-list line for an ingredient. Built-in foods cover families of products for macros
+// ("oil" covers sesame and avocado oil, "spice" covers cinnamon and vanilla); the list keeps those apart.
+const normTxt=x=>' '+String(x||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9% ]/g,' ').replace(/\s+/g,' ').trim()+' ';
+function shopKey(f,name){const n=normTxt(name),a0=String(f.alias?.[0]||f.name).toLowerCase();let best=null,bl=0;
+ for(const a of f.alias||[]){const al=a.toLowerCase();if([al,al+'s',al+'es'].some(v=>n.includes(' '+v+' '))&&al.length>bl){bl=al.length;best=al}}
+ if(!best||best===a0||best===a0+'s'||best===a0+'es'||a0===best+'s'||a0===best+'es'||[best,best.replace(/e?s$/,'')].some(v=>(' '+a0+' ').includes(' '+v+' ')))return {k:f.key,name:f.name};
+ const label=String(name).split(',')[0].replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim();
+ return {k:f.key+'|'+best,name:label.charAt(0).toUpperCase()+label.slice(1)}}
+function fmtVol(ml){const t=ml/4.93;if(t<2.9)return `${Math.max(Math.round(t*4)/4,0.25)} tsp`;const tb=t/3;if(tb<4)return `${Math.round(tb*2)/2} tbsp`;return `${Math.round(ml/236.6*4)/4} cup`}
 function shopData(){const {use,quick}=planUse();const map={};
- const addI=(k,name,food,g,txt,src)=>{const it=map[k]||(map[k]={name,food,g:0,txt:[],src:new Set()});if(g)it.g+=g;else if(txt)it.txt.push(txt);it.src.add(src);return it};
- for(const id in use){const r=docs[id],mult=use[id].servings/Math.max(r.servings,1);for(const i of r.ingredients||[]){if(i.food==='water')continue;const f=foodBy(i.food);const k=f?f.key:'n:'+i.name.toLowerCase();addI(k,f?f.name:i.name,f?.key,i.grams>0?i.grams*mult:0,`${Math.round(i.qty*mult*100)/100} ${i.unit}`,r.name)}}
+ const addI=(k,name,food,g,txt,src,ml)=>{const it=map[k]||(map[k]={name,food,g:0,txt:[],src:new Set(),ml:0,allVol:true});if(g)it.g+=g;else if(txt)it.txt.push(txt);if(ml>0)it.ml+=ml;else it.allVol=false;it.src.add(src);return it};
+ for(const id in use){const r=docs[id],mult=use[id].servings/Math.max(r.servings,1);for(const i of r.ingredients||[]){if(i.food==='water')continue;const f=foodBy(i.food);const sk=f?shopKey(f,i.name):{k:'n:'+i.name.toLowerCase(),name:i.name};const u=unitMl(normUnit(i.unit));addI(sk.k,sk.name,f?.key,i.grams>0?i.grams*mult:0,`${Math.round(i.qty*mult*100)/100} ${i.unit}`,r.name,u?i.qty*mult*u:0)}}
  for(const q of quick)for(const it of q.items){const f=foodBy(it.food),src=q.side?'sides':q.quick;if(f&&it.grams>0)addI(f.key,f.name,f.key,it.grams,'',src);else if(it.line)addI('n:'+it.line.toLowerCase(),it.line,null,0,'×'+q.n,src)}
  const groups={},push=(cat,x)=>(groups[cat]||(groups[cat]=[])).push(x);
  const recipeKeys=new Set(Object.keys(map));
  // staples: join the matching recipe ingredient if there is one, else go in their own aisle
  const st=plan().staples,extra=[];
- for(const s of st){const f=foodBy(s.food);if(f&&map[f.key]&&namesFood(s.name,f)){map[f.key].staple=s.qty||'staple';map[f.key].src.add('staple');continue}extra.push({k:'s:'+s.name.toLowerCase(),name:s.name,amt:s.qty||'',src:['staple'],cat:f?f.cat:'other'})}
+ for(const s of st){const f=foodBy(s.food);if(f&&map[f.key]&&namesFood(s.name,f)&&shopKey(f,s.name).k===f.key){map[f.key].staple=s.qty||'staple';map[f.key].src.add('staple');continue}extra.push({k:'s:'+s.name.toLowerCase(),name:s.name,amt:s.qty||'',src:['staple'],cat:f?f.cat:'other'})}
  for(const k of recipeKeys){const it=map[k],f=foodBy(it.food);const cat=f?(f.cat==='spice'||(f.cat==='pantry'&&PANTRY_CHECK.includes(f.key))?'pantry_check':f.cat):'other';
-  const base=it.g?fmtAmt(f,it.g):it.txt.join(' + ');push(it.staple&&cat==='pantry_check'?f.cat:cat,{k,...it,amt:it.staple?(base?base+' + ':'')+(it.staple==='staple'?'extra to keep on hand':it.staple+' to keep on hand'):base,src:[...it.src]})}
+  const base=it.allVol&&it.ml>0&&it.ml<240&&it.g<150?fmtVol(it.ml):it.g?fmtAmt(f,it.g):it.txt.join(' + ');push(it.staple&&cat==='pantry_check'?f.cat:cat,{k,...it,amt:it.staple?(base?base+' + ':'')+(it.staple==='staple'?'extra to keep on hand':it.staple+' to keep on hand'):base,src:[...it.src]})}
  for(const x of extra)push(x.cat,x);
  for(const x of extras())push(x.cat||'other',{k:'x:'+x.id,name:x.name,amt:x.qty||'',src:['added'],added:x.id});
  return {groups,staples:st,n:Object.keys(use).length+quick.length,count:Object.values(groups).reduce((a,g)=>a+g.length,0)}}
