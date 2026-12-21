@@ -88,8 +88,6 @@ label{font-size:14px;color:var(--muted);display:block}
 .msg.user{align-self:flex-end;background:var(--tom);color:#fff}
 .msg.assistant{align-self:flex-start;background:color-mix(in srgb,var(--sun) 40%,var(--card));border:1px solid var(--line)}
 .msg .note{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 8px}
-.chips button{min-height:36px;font-size:13px;font-weight:500;padding:0 10px;border-radius:18px;background:var(--bg)}
 .chatform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 16px 16px;border-top:1px solid var(--line)}
 .staples{margin-top:28px}
 .staples ul{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
@@ -206,7 +204,6 @@ header{padding-top:max(clamp(20px,3vw,36px),env(safe-area-inset-top))}
   <aside class="chat">
    <h2>Plan with AI</h2>
    <div id="msgs" class="msgs" aria-live="polite"></div>
-   <div class="chips" id="chips"></div>
    <form class="chatform" id="chatForm">
     <textarea id="chatIn" rows="2" placeholder="e.g. Plan the week from my recipes. Same lunch Mon–Fri, fish twice."></textarea>
     <div style="display:flex;flex-direction:column;gap:6px"><button class="pri" id="send" type="submit">Send</button><button type="button" id="stop" hidden>Stop</button></div>
@@ -519,9 +516,6 @@ function editStaples(){const p=plan();openDlg(`<div class="dlg"><div class="head
  $('dx').onclick=closeDlg;$('sok').onclick=()=>{const st=$('stx').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [n,...q]=l.split(/\s+-\s+/);return {name:n.trim(),qty:q.join(' - ').trim(),food:matchFood(n)}});put('plan',{...plan(),staples:st});closeDlg()}}
 
 // ---------- chat ----------
-const CHIPS=['Plan our week from my recipes','Make lunches the same Mon–Fri so prep is easy','Suggest staples for quick throw-together meals','Add two new high-protein dinners I can batch cook','Swap one dinner for something with fish'];
-$('chips').innerHTML=CHIPS.map(c=>`<button type="button">${esc(c)}</button>`).join('');
-$('chips').onclick=e=>{const b=e.target.closest('button');if(b){$('chatIn').value=b.textContent;$('chatIn').focus()}};
 let chatCtl=null,pending=null;
 function renderChat(){const msgs=docs.chat?.msgs||[];const box=$('msgs');
  const html=(msgs.length?'':`<div class="msg assistant">Tell me how you like to eat — for example “3 meals and a snack, same breakfast every day, fish twice.” I’ll build the week from your recipe library with every meal at 30 g+ protein, 10 g+ fiber and balanced carbs and fat, suggest new recipes if it’s thin, and try to use up whole packages of what you buy.</div>`)
