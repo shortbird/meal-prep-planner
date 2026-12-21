@@ -156,7 +156,8 @@ header{padding-top:max(clamp(20px,3vw,36px),env(safe-area-inset-top))}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px)}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
-.pick{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.seg{display:flex;gap:4px;background:var(--line);padding:4px;border-radius:10px}.seg button{flex:1;min-height:38px;border:0;background:none;font-weight:600}.seg button[aria-selected=true]{background:var(--card);box-shadow:var(--shadow)}
+.pick{max-height:34vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
 .pick button{text-align:left;display:flex;justify-content:space-between;gap:12px;font-weight:500;padding:10px 12px;min-height:48px;line-height:1.3}
 .pick button.sel{border-color:var(--tom);box-shadow:inset 0 0 0 1px var(--tom)}
 .sv{display:flex;gap:8px;align-items:center}
@@ -498,19 +499,62 @@ let undoPlan=null;
 $('clearWeek').onclick=()=>{const p=plan();if(!Object.keys(p.days).length)return;undoPlan=JSON.parse(JSON.stringify(p));if(put('plan',{...p,days:{}}))undoToast('Week cleared')};
 function undoToast(msg){const el=$('toast');el.innerHTML=esc(msg)+' · <button id="undoB" style="min-height:32px;padding:0 10px;margin-left:6px">Undo</button>';el.classList.add('on');el.style.pointerEvents='auto';clearTimeout(tt);$('undoB').onclick=()=>{if(undoPlan)put('plan',undoPlan);undoPlan=null;el.classList.remove('on');el.style.pointerEvents='none'};tt=setTimeout(()=>{el.classList.remove('on');el.style.pointerEvents='none'},7000)}
 
-function pickSlot(d,sl){const p=plan(),cur=p.days[d]?.[sl];const rs=recipes();let sel=cur?.recipe||null,serv=cur?.recipe?cur.servings:1;
+function itemLine(i){return i.line||`${R(i.grams)} g ${String(foodBy(i.food)?.name||i.food||'').split(',')[0].toLowerCase()}`}
+function linesToItems(txt){return String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const x=parseLine(l);return x?{line:l.slice(0,120),name:x.name,qty:x.qty,unit:x.unit,food:x.food||null,grams:x.grams!=null?Math.round(x.grams):null}:null}).filter(Boolean)}
+const itemsMac=its=>{const t=Z();for(const i of its||[])add(t,mac(i.food,i.grams));return t};
+const notCounted=its=>(its||[]).filter(i=>!foodBy(i.food)||!(i.grams>0));
+const slimItem=i=>({line:i.line,food:foodBy(i.food)?i.food:null,grams:i.grams>0?Math.round(i.grams):null});
+function pickSlot(d,sl){const p=plan(),cur=p.days[d]?.[sl];const rs=recipes();let sel=cur?.recipe||null,mode=cur?.items?'custom':'recipe';
  const dn=DAYS.find(x=>x[0]===d)[2],sn=SLOTS.find(x=>x[0]===sl)[1];
  const draw=q=>{const list=rs.filter(r=>!q||(r.name+' '+(r.tags||[]).join(' ')).toLowerCase().includes(q.toLowerCase()));
-  $('pk').innerHTML=list.length?list.map(r=>{const m=recServ(r);return `<button data-id="${esc(r._id)}" class="${r._id===sel?'sel':''}"><span>${esc(r.name)}</span><span class="muted small">${R(m.kcal)} kcal · ${R(m.p)}g P / serving</span></button>`}).join(''):`<p class="muted">No recipes${q?' match':' yet — add some on the Recipes tab'}.</p>`};
+  $('pk').innerHTML=list.length?list.map(r=>{const m=recServ(r);return `<button data-id="${esc(r._id)}" class="${r._id===sel?'sel':''}"><span>${esc(r.name)}</span><span class="muted small">${R(m.kcal)} kcal · ${R(m.p)}g P · ${R(m.fib)}g fiber / serving</span></button>`}).join(''):`<p class="muted">No recipes${q?' match':' yet — add some on the Recipes tab'}.</p>`};
  openDlg(`<div class="dlg"><div class="head"><h2>${dn} · ${sn}</h2><button class="ghost" id="dx" aria-label="Close">Close</button></div>
- ${cur?.sides?.length?`<p class="small" style="margin:0">Sides with this meal: ${cur.sides.map(i=>esc((foodBy(i.food)?.name||i.food)+' '+R(i.grams)+' g')).join(' · ')} (per person). Kept if you keep the same recipe.</p>`:''}${cur?.items?`<div style="background:var(--card);border-radius:12px;padding:12px"><b>${esc(cur.quick)}</b> — quick meal<br><span class="small">${cur.items.map(i=>esc((foodBy(i.food)?.name||i.food)+' '+R(i.grams)+' g')).join(' · ')}</span><br>${macLine(entryMac(cur))}</div>`:''}
- <input type="search" id="pq" placeholder="Search recipes" aria-label="Search recipes"><div class="pick" id="pk"></div>
- <div class="tools" style="margin:0"><div class="sv"><label for="psv" style="margin:0">Servings per person</label><input id="psv" type="number" min="0.25" step="0.25" value="${serv}"></div><span class="grow"></span>${cur?'<button id="prm">Remove</button>':''}<button class="pri" id="pok">Save</button></div></div>`);
- draw('');$('pq').oninput=e=>draw(e.target.value);
- $('pk').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.id;draw($('pq').value)};
+ <div class="seg" role="tablist"><button type="button" data-m="recipe">From a recipe</button><button type="button" data-m="custom">Custom meal</button></div>
+ <div id="mRec">
+  <input type="search" id="pq" placeholder="Search recipes" aria-label="Search recipes"><div class="pick" id="pk"></div>
+  <div class="tools" style="margin:8px 0 0"><div class="sv"><label for="psv" style="margin:0">Servings per person</label><input id="psv" type="number" min="0.25" step="0.25" value="${cur?.recipe?cur.servings:1}"></div><span class="grow"></span><button type="button" id="pedit">Edit this recipe’s ingredients</button></div>
+  <label for="psd" style="margin-top:8px">Sides — one per line, per person (e.g. “1 cup raspberries”)</label><textarea id="psd" rows="3">${esc((cur?.sides||[]).map(itemLine).join('\n'))}</textarea>
+ </div>
+ <div id="mCus">
+  <label for="pcn">Name</label><input id="pcn" value="${esc(cur?.items?cur.quick:'')}" placeholder="e.g. Turkey wrap">
+  <label for="pci" style="margin-top:8px">Ingredients — one per line, per person</label><textarea id="pci" rows="7" placeholder="1 whole wheat tortilla&#10;4 oz deli turkey&#10;1 oz cheddar&#10;1 apple">${esc((cur?.items||[]).map(itemLine).join('\n'))}</textarea>
+ </div>
+ <div id="pmac"></div>
+ <div class="tools" style="margin:0"><span class="grow small muted" id="pst"></span>${cur?'<button id="prm">Remove</button>':''}<button class="pri" id="pok">Save</button></div></div>`);
+ const setMode=m=>{mode=m;$('mRec').hidden=m!=='recipe';$('mCus').hidden=m!=='custom';for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-selected',String(b.dataset.m===m));preview()};
+ const build=()=>mode==='recipe'?{recipe:sel,servings:Math.max(+$('psv').value||1,0.25),sides:linesToItems($('psd').value)}:{quick:$('pcn').value.trim()||'Custom meal',items:linesToItems($('pci').value)};
+ const preview=()=>{const e=build();if(mode==='recipe'&&!sel){$('pmac').innerHTML='<p class="small muted" style="margin:0">Pick a recipe.</p>';return}
+  const m=entryMac(e),nc=notCounted([...(e.items||[]),...(e.sides||[])]);
+  $('pmac').innerHTML=`<div class="small muted">Per person</div>${macLine(m)}${sl!=='snack'?`<div style="margin-top:6px">${chkBadge(m)}</div>`:''}${nc.length?`<p class="warn" style="margin:6px 0 0">Not counted yet: ${nc.map(i=>esc(i.line)).join(', ')} — AI will estimate ${nc.length>1?'these':'this'} when you save.</p>`:''}`};
+ draw('');setMode(mode);
+ for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>setMode(b.dataset.m);
+ $('pq').oninput=e=>draw(e.target.value);
+ $('pk').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.id;draw($('pq').value);preview()};
+ for(const id of ['psv','psd','pcn','pci'])$(id).oninput=preview;
+ $('pedit').onclick=()=>{if(!sel){toast('Pick a recipe first');return}editRecipe(sel)};
  $('dx').onclick=closeDlg;
  if(cur)$('prm').onclick=()=>{const np=plan();const dd={...(np.days[d]||{})};delete dd[sl];put('plan',{...np,days:{...np.days,[d]:dd}});closeDlg()};
- $('pok').onclick=()=>{if(!sel){if(cur?.items){closeDlg();return}toast('Pick a recipe first');return}const np=plan();put('plan',{...np,days:{...np.days,[d]:{...(np.days[d]||{}),[sl]:{recipe:sel,servings:Math.max(+$('psv').value||1,0.25),...(cur?.recipe===sel&&cur.sides?.length?{sides:cur.sides}:{})}}}});closeDlg()}}
+ $('pok').onclick=async()=>{const e=build();
+  if(mode==='recipe'&&!sel){toast('Pick a recipe first');return}
+  if(mode==='custom'&&!e.items.length){toast('Add at least one ingredient');return}
+  const all=[...(e.items||[]),...(e.sides||[])];
+  if(notCounted(all).length){$('pok').disabled=true;$('pst').textContent='Estimating macros with AI…';try{await aiEstimate(all)}catch(err){toast(aiErr(err)+' Saved without those.')}}
+  const entry=mode==='recipe'?{recipe:sel,servings:e.servings,...(e.sides.length?{sides:e.sides.map(slimItem)}:{})}:{quick:e.quick.slice(0,80),items:e.items.map(slimItem)};
+  const np=plan();put('plan',{...np,days:{...np.days,[d]:{...(np.days[d]||{}),[sl]:entry}}});closeDlg()}}
+// Fill in food match and grams for ingredients the nutrition list doesn't cover, using AI. Mutates the items; adds AI foods to the database.
+async function aiEstimate(list,prog){const need=[],seen=new Map(),kf=i=>`${i.qty}|${i.unit}|${String(i.name||i.line||'').toLowerCase()}`;
+ for(const i of list)if((i.name||i.line)&&(!foodBy(i.food)||!(i.grams>0))){const k=kf(i);if(!seen.has(k)){seen.set(k,need.length);need.push(i)}}
+ if(!need.length)return 0;const sample=await getSample();if(!sample)throw {code:'sampling_disabled'};
+ const items={...custom()};const CH=60;let n=0,made=false;
+ for(let a=0;a<need.length;a+=CH){const part=need.slice(a,a+CH);prog?.(Math.min(a+CH,need.length),need.length);
+  let out;try{out=await sample.json(`For each numbered ingredient below, pick the matching food key from the list, or, if none fits, give nutrition per 100 g as purchased/raw (USDA FoodData Central values where possible). Also give the grams for the stated amount and typical grams per US cup and per single item. Reply with ONLY a JSON array of objects: {"n": the number, "key": food key from the list or null, "food": short generic food name, "cat": one of produce|meat|dairy|grains|canned|frozen|pantry|spice|other, "kcal": n, "p": n, "c": n, "f": n, "fib": dietary fiber g, "cup": n or 0, "each": n or 0, "grams": grams for the stated amount}. Use 0 grams for "to taste" items.\n\nFOOD KEYS:\n${allFoods().map(f=>f.key+': '+f.name).join('\n')}\n\nINGREDIENTS:\n${part.map((i,x)=>`${x+1}. ${i.line||`${i.qty} ${i.unit} ${i.name}`}`).join('\n')}`)}
+  catch(e){if(['sampling_disabled','session_expired','not_granted','rate_limited','cancelled'].includes(e?.code)||a+CH>=need.length&&!n)throw e;continue}
+  for(const o of (Array.isArray(out)?out:[])){const i=part[(+o.n||0)-1];if(!i)continue;
+   if(!foodBy(i.food)){if(o.key&&foodBy(o.key))i.food=o.key;else if(o.food||o.kcal!=null){const k='c_'+String(o.food||i.name).toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,40);if(!items[k]&&!BMAP[k]){items[k]={name:String(o.food||i.name).slice(0,80),cat:CATS.some(c=>c[0]===o.cat)?o.cat:'other',kcal:+o.kcal||0,p:+o.p||0,c:+o.c||0,f:+o.f||0,fib:+o.fib||0,cup:+o.cup||0,each:+o.each||0,can:0,alias:[String(o.food||i.name).toLowerCase()],ai:true};made=true;docs.foods={...(docs.foods||{}),items}}i.food=k}}
+   const g=gramsFor(i.qty,i.unit,i.food)??(+o.grams>0?+o.grams:null);if(g)i.grams=Math.round(g*10)/10;n++}}
+ if(made)put('foods',{items});
+ for(const i of list){const j=seen.get(kf(i));if(j!=null&&need[j]!==i){i.food=need[j].food;i.grams=need[j].grams}}
+ return n}
 
 function editStaples(){const p=plan();openDlg(`<div class="dlg"><div class="head"><h2>Staples</h2><button class="ghost" id="dx">Close</button></div><label for="stx">One per line — item, then a dash and how much to buy (e.g. “Rotisserie chicken - 1”)</label><textarea id="stx" rows="10">${esc(p.staples.map(s=>s.name+(s.qty?' - '+s.qty:'')).join('\n'))}</textarea><div class="tools" style="margin:0"><span class="grow"></span><button class="pri" id="sok">Save staples</button></div></div>`);
  $('dx').onclick=closeDlg;$('sok').onclick=()=>{const st=$('stx').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [n,...q]=l.split(/\s+-\s+/);return {name:n.trim(),qty:q.join(' - ').trim(),food:matchFood(n)}});put('plan',{...plan(),staples:st});closeDlg()}}
@@ -594,28 +638,23 @@ function editRecipe(id,draft,target){const r=draft||(id?JSON.parse(JSON.stringif
  $('epa').onclick=()=>{for(const l of $('epaste').value.split('\n')){const x=parseLine(l);if(x)ed.r.ingredients.push(x)}$('epaste').value='';drawRows();drawEMac()};
  $('eai').onclick=estimateUnmatched;
  if(id)$('edel').onclick=()=>{const used=DAYS.some(([d])=>SLOTS.some(([s])=>plan().days[d]?.[s]?.recipe===id));openDlg(`<div class="dlg"><h2>Delete “${esc(docs[id].name)}”?</h2><p>${used?'It’s in this week’s plan and will be removed from those slots.':'This can’t be undone.'}</p><div class="tools"><span class="grow"></span><button id="dn">Keep it</button><button class="pri" id="dy">Delete</button></div></div>`);$('dn').onclick=()=>editRecipe(id);$('dy').onclick=()=>{if(used){const p=plan();const days={};for(const d in p.days){days[d]={};for(const s in p.days[d])if(p.days[d][s]?.recipe!==id)days[d][s]=p.days[d][s]}put('plan',{...p,days})}del(id);closeDlg()}};
- $('esave').onclick=()=>{const r=ed.r;r.name=$('en').value.trim();if(!r.name){toast('Give the recipe a name');$('en').focus();return}r.servings=Math.max(+$('es').value||1,1);r.tags=$('et').value.split(',').map(s=>s.trim()).filter(Boolean);r.steps=$('est').value.split('\n').map(s=>s.trim()).filter(Boolean);r.ingredients=r.ingredients.filter(i=>i.name.trim()||i.food);r.updated=Date.now();const nid=ed.id||newId();if(put(nid,r)){closeDlg();toast('Recipe saved')}}}
+ $('esave').onclick=async()=>{const r=ed.r;r.name=$('en').value.trim();if(!r.name){toast('Give the recipe a name');$('en').focus();return}r.servings=Math.max(+$('es').value||1,1);r.tags=$('et').value.split(',').map(s=>s.trim()).filter(Boolean);r.steps=$('est').value.split('\n').map(s=>s.trim()).filter(Boolean);r.ingredients=r.ingredients.filter(i=>i.name.trim()||i.food);r.updated=Date.now();
+  if(unmatched(r)){const b=$('esave');b.disabled=true;b.textContent='Estimating macros…';try{await aiEstimate(r.ingredients)}catch(e){toast(aiErr(e)+' Saved without those ingredients counted.')}if(!document.getElementById('esave'))return}
+  const nid=ed.id||newId();if(put(nid,r)){closeDlg();toast('Recipe saved')}}}
 function drawRows(){$('erows').innerHTML=ed.r.ingredients.map((i,n)=>`<tr data-n="${n}"><td><input aria-label="Quantity" data-k="qty" type="number" step="any" min="0" value="${esc(i.qty)}"></td><td><select aria-label="Unit" data-k="unit">${UNITS.map(u=>`<option${u===i.unit?' selected':''}>${u}</option>`).join('')}</select></td><td><input aria-label="Ingredient" data-k="name" value="${esc(i.name)}"></td><td><select aria-label="Nutrition match" data-k="food">${foodOptions(i.food)}</select></td><td><input aria-label="Grams" data-k="grams" type="number" step="any" min="0" value="${i.grams!=null?R(i.grams*10)/10:''}" placeholder="?"></td><td class="kcal">${i.food&&i.grams?R(mac(i.food,i.grams).kcal):'<span class="warn">—</span>'}</td><td><button class="ghost" data-x aria-label="Remove ingredient">✕</button></td></tr>`).join('')||`<tr><td colspan="7" class="muted">No ingredients yet.</td></tr>`}
 function rowChange(e){const tr=e.target.closest('tr[data-n]');if(!tr)return;const i=ed.r.ingredients[+tr.dataset.n],k=e.target.dataset.k;if(!k)return;
- if(k==='qty')i.qty=+e.target.value||0;if(k==='unit')i.unit=e.target.value;if(k==='name'){i.name=e.target.value;if(e.type==='change'&&!i.food){const f=matchFood(i.name);if(f){i.food=f;tr.querySelector('[data-k=food]').value=f}}}
- if(k==='food')i.food=e.target.value||null;
+ if(k==='qty')i.qty=+e.target.value||0;if(k==='unit')i.unit=e.target.value;if(k==='name'){i.name=e.target.value;if(e.type==='change'&&!i.pinned){const f=matchFood(i.name)||null;if(f!==i.food){i.food=f;if(!f)i.grams=null;tr.querySelector('[data-k=food]').value=f||''}}}
+ if(k==='food'){i.food=e.target.value||null;i.pinned=!!i.food}
  if(k==='grams'){i.grams=+e.target.value||null;i.manual=true}else if(k!=='name'||e.type==='change'){const g=gramsFor(i.qty,i.unit,i.food);if(g!=null&&!(i.manual&&k==='food')){i.grams=Math.round(g*10)/10;i.manual=false;tr.querySelector('[data-k=grams]').value=i.grams}}
  tr.querySelector('.kcal').innerHTML=i.food&&i.grams?R(mac(i.food,i.grams).kcal):'<span class="warn">—</span>';drawEMac()}
 dlg.addEventListener('input',e=>{if(ed&&e.target.closest('#erows'))rowChange(e)});
 dlg.addEventListener('change',e=>{if(ed&&e.target.closest('#erows'))rowChange(e)});
 dlg.addEventListener('click',e=>{const x=e.target.closest('#erows [data-x]');if(x){ed.r.ingredients.splice(+x.closest('tr').dataset.n,1);drawRows();drawEMac()}});
 function drawEMac(){const r=ed.r;const s=Math.max(+$('es').value||r.servings||1,1);const t=recTotal(r);const m={kcal:t.kcal/s,p:t.p/s,c:t.c/s,f:t.f/s,fib:t.fib/s};const u=unmatched(r);
- $('emac').innerHTML=`<div class="mbox"><div><b>${R(m.kcal)}</b><span>kcal / serving</span></div><div><b>${R(m.p)}g</b><span>protein</span></div><div><b>${R(m.c)}g</b><span>carbs</span></div><div><b>${R(m.f)}g</b><span>fat</span></div><div><b>${R(m.fib)}g</b><span>fiber</span></div></div><div style="margin-top:6px">${chkBadge(m)}</div><p class="small" style="margin:6px 0 0">${R(t.kcal).toLocaleString()} kcal for the whole batch of ${s}. ${u?`<span class="warn">${u} ingredient${u>1?'s are':' is'} missing a match or grams and not counted.</span>`:'All ingredients counted.'}</p>${ed.target?`<p class="small" style="margin:4px 0 0">Your target per serving: ${[ed.target.kcal&&R(ed.target.kcal)+' kcal',ed.target.p&&`<span class="p">${R(ed.target.p)}g+ protein</span>`,ed.target.c&&`<span class="c">${R(ed.target.c)}g carbs</span>`,ed.target.f&&`<span class="f">${R(ed.target.f)}g fat</span>`,ed.target.fib&&`<span class="fb">${R(ed.target.fib)}g+ fiber</span>`].filter(Boolean).join(' · ')}. Adjust amounts here to fine-tune, then save.</p>`:''}`}
-async function estimateUnmatched(){const miss=ed.r.ingredients.filter(i=>i.name.trim()&&!foodBy(i.food));const noG=ed.r.ingredients.filter(i=>foodBy(i.food)&&!(i.grams>0));
- if(!miss.length&&!noG.length){toast('Everything is already matched');return}const sample=await getSample();if(!sample){toast('AI isn’t available in this view');return}
+ $('emac').innerHTML=`<div class="mbox"><div><b>${R(m.kcal)}</b><span>kcal / serving</span></div><div><b>${R(m.p)}g</b><span>protein</span></div><div><b>${R(m.c)}g</b><span>carbs</span></div><div><b>${R(m.f)}g</b><span>fat</span></div><div><b>${R(m.fib)}g</b><span>fiber</span></div></div><div style="margin-top:6px">${chkBadge(m)}</div><p class="small" style="margin:6px 0 0">${R(t.kcal).toLocaleString()} kcal for the whole batch of ${s}. ${u?`<span class="warn">${u} ingredient${u>1?'s are':' is'} not counted yet — AI will estimate ${u>1?'them':'it'} when you save.</span>`:'All ingredients counted.'}</p>${ed.target?`<p class="small" style="margin:4px 0 0">Your target per serving: ${[ed.target.kcal&&R(ed.target.kcal)+' kcal',ed.target.p&&`<span class="p">${R(ed.target.p)}g+ protein</span>`,ed.target.c&&`<span class="c">${R(ed.target.c)}g carbs</span>`,ed.target.f&&`<span class="f">${R(ed.target.f)}g fat</span>`,ed.target.fib&&`<span class="fb">${R(ed.target.fib)}g+ fiber</span>`].filter(Boolean).join(' · ')}. Adjust amounts here to fine-tune, then save.</p>`:''}`}
+async function estimateUnmatched(){if(!unmatched(ed.r)){toast('Everything is already matched');return}
  const b=$('eai');b.disabled=true;b.textContent='Estimating…';
- try{const out=await sample.json(`For each ingredient below, give nutrition per 100 g of the ingredient as purchased/raw (use USDA FoodData Central values where possible), its typical grams per US cup and per single item, and the grams for the stated amount. Reply with ONLY a JSON array of objects: {"name": exact ingredient text as given, "food": short generic food name, "cat": one of produce|meat|dairy|grains|canned|frozen|pantry|spice|other, "kcal": n, "p": n, "c": n, "f": n, "fib": dietary fiber g, "cup": n or 0, "each": n or 0, "grams": grams for the stated amount}.\n\n${[...miss,...noG].map(i=>`- ${i.qty} ${i.unit} ${i.name}`).join('\n')}`);
-  const items={...custom()};let n=0;
-  for(const o of (Array.isArray(out)?out:[])){const i=[...miss,...noG].find(x=>x.name===o.name)||[...miss,...noG].find(x=>x.name.toLowerCase()===String(o.name||'').toLowerCase());if(!i)continue;
-   if(!foodBy(i.food)){const k='c_'+String(o.food||o.name).toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,40);if(!items[k]&&!BMAP[k])items[k]={name:String(o.food||o.name).slice(0,80),cat:CATS.some(c=>c[0]===o.cat)?o.cat:'other',kcal:+o.kcal||0,p:+o.p||0,c:+o.c||0,f:+o.f||0,fib:+o.fib||0,cup:+o.cup||0,each:+o.each||0,can:0,alias:[String(o.food||o.name).toLowerCase()],ai:true};i.food=k}
-   docs.foods={...(docs.foods||{}),items};
-   const g=gramsFor(i.qty,i.unit,i.food)??(+o.grams||null);if(g)i.grams=Math.round(g*10)/10;n++}
-  put('foods',{items});drawRows();drawEMac();toast(`Estimated ${n} ingredient${n===1?'':'s'} — check them in the ingredient database`)}
+ try{const n=await aiEstimate(ed.r.ingredients.filter(i=>i.name.trim()));drawRows();drawEMac();toast(`Estimated ${n} ingredient${n===1?'':'s'} — check them in the ingredient database`)}
  catch(e){toast(aiErr(e))}finally{b.disabled=false;b.textContent='Estimate unmatched with AI'}}
 
 function importDlg(){openDlg(`<div class="dlg"><div class="head"><h2>Import a recipe</h2><button class="ghost" id="dx">Close</button></div><label for="imp">Paste the whole recipe — title, servings, ingredients and steps, from a website, cookbook or your notes.</label><textarea id="imp" rows="14"></textarea><div class="tools" style="margin:0"><span class="grow small muted" id="ist"></span><button class="pri" id="igo">Structure with AI</button></div></div>`);
@@ -675,17 +714,7 @@ function pteDlg(){openDlg(`<div class="dlg"><div class="head"><h2>Import from Pl
    $('pgo').onclick=()=>pteImport(rs.filter((r,i)=>sel[i]),$('pai').checked)};
   draw()}}
 async function pteImport(list,useAI){if(!canWrite()||!list.length)return;$('pgo').disabled=true;const st=t=>{const el=document.getElementById('pst');if(el)el.textContent=t};
- if(useAI){const sample=await getSample();const need=[];const seen=new Map();const kf=i=>`${i.qty}|${i.unit}|${i.name.toLowerCase()}`;
-  for(const r of list)for(const i of r.ingredients)if(i.name&&(!foodBy(i.food)||!(i.grams>0))){const k=kf(i);if(!seen.has(k)){seen.set(k,need.length);need.push(i)}}
-  if(sample&&need.length){const items={...custom()};const CH=60;
-   for(let a=0;a<need.length;a+=CH){const part=need.slice(a,a+CH);st(`Estimating ingredients with AI… ${Math.min(a+CH,need.length)} of ${need.length}`);
-    try{const out=await sample.json(`For each numbered ingredient below, pick the matching food key from the list, or, if none fits, give nutrition per 100 g as purchased/raw (USDA FoodData Central values where possible). Also give the grams for the stated amount and typical grams per US cup and per single item. Reply with ONLY a JSON array of objects: {"n": the number, "key": food key from the list or null, "food": short generic food name, "cat": one of produce|meat|dairy|grains|canned|frozen|pantry|spice|other, "kcal": n, "p": n, "c": n, "f": n, "fib": dietary fiber g, "cup": n or 0, "each": n or 0, "grams": grams for the stated amount}. Use 0 grams for "to taste" items.\n\nFOOD KEYS:\n${allFoods().map(f=>f.key+': '+f.name).join('\n')}\n\nINGREDIENTS:\n${part.map((i,n)=>`${n+1}. ${i.qty} ${i.unit} ${i.name}`).join('\n')}`);
-     for(const o of (Array.isArray(out)?out:[])){const i=part[(+o.n||0)-1];if(!i)continue;
-      if(!foodBy(i.food)){if(o.key&&foodBy(o.key))i.food=o.key;else if(o.food||o.kcal!=null){const k='c_'+String(o.food||i.name).toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,40);if(!items[k]&&!BMAP[k])items[k]={name:String(o.food||i.name).slice(0,80),cat:CATS.some(c=>c[0]===o.cat)?o.cat:'other',kcal:+o.kcal||0,p:+o.p||0,c:+o.c||0,f:+o.f||0,fib:+o.fib||0,cup:+o.cup||0,each:+o.each||0,can:0,alias:[String(o.food||i.name).toLowerCase()],ai:true};i.food=k;docs.foods={...(docs.foods||{}),items}}}
-      const g=gramsFor(i.qty,i.unit,i.food)??(+o.grams>0?+o.grams:null);if(g)i.grams=Math.round(g*10)/10}}
-    catch(e){if(['sampling_disabled','session_expired','not_granted'].includes(e?.code)){toast(aiErr(e)+' Importing without estimates.');break}}}
-   if(Object.keys(items).length)put('foods',{items});
-   for(const r of list)for(const i of r.ingredients){const j=seen.get(kf(i));if(j!=null&&need[j]!==i){i.food=need[j].food;i.grams=need[j].grams}}}}
+ if(useAI){try{await aiEstimate(list.flatMap(r=>r.ingredients),(a,b)=>st(`Estimating ingredients with AI… ${a} of ${b}`))}catch(e){toast(aiErr(e)+' Importing without estimates.')}}
  let n=0;for(const r of list){put(newId(),{...r,tags:[...r.tags,'plan to eat'].slice(0,7),created:Date.now()});n++}
  closeDlg();toast(`Imported ${n} recipe${n===1?'':'s'}`);location.hash='#recipes'}
 
@@ -740,7 +769,7 @@ function fmtAmt(f,g){if(f?.can&&g>=f.can*0.6)return `${Math.ceil(g/f.can-0.15)} 
 function shopData(){const {use,quick}=planUse();const map={};
  const addI=(k,name,food,g,txt,src)=>{const it=map[k]||(map[k]={name,food,g:0,txt:[],src:new Set()});if(g)it.g+=g;else if(txt)it.txt.push(txt);it.src.add(src)};
  for(const id in use){const r=docs[id],mult=use[id].servings/Math.max(r.servings,1);for(const i of r.ingredients||[]){if(i.food==='water')continue;const f=foodBy(i.food);const k=f?f.key:'n:'+i.name.toLowerCase();addI(k,f?f.name:i.name,f?.key,i.grams>0?i.grams*mult:0,`${Math.round(i.qty*mult*100)/100} ${i.unit}`,r.name)}}
- for(const q of quick)for(const it of q.items){const f=foodBy(it.food);if(f)addI(f.key,f.name,f.key,it.grams,'',q.side?'sides':q.quick)}
+ const ppl=plan().people;for(const q of quick)for(const it of q.items){const f=foodBy(it.food),src=q.side?'sides':q.quick;if(f&&it.grams>0)addI(f.key,f.name,f.key,it.grams,'',src);else if(it.line)addI('n:'+it.line.toLowerCase(),it.line,null,0,ppl>1?'×'+ppl:'1',src)}
  const groups={};for(const k in map){const it=map[k],f=foodBy(it.food);const cat=f?(['spice'].includes(f.cat)||(f.cat==='pantry'&&['olive_oil','soy_sauce','vinegar','salt','honey','sugar','cornstarch','flour','mustard','hot_sauce','maple'].includes(f.key))?'pantry_check':f.cat):'other';(groups[cat]||(groups[cat]=[])).push({k,...it,amt:it.g?fmtAmt(f,it.g):it.txt.join(' + '),src:[...it.src]})}
  return {groups,staples:plan().staples,n:Object.keys(use).length+quick.length}}
 function renderShop(){const p=plan(),{groups,staples,n}=shopData();const ch=docs.checks?.week===p.weekOf?docs.checks.items||{}:{};
