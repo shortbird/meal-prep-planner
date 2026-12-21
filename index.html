@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meal prep planner</title>
-<meta name="theme-color" content="#f4b51d">
+<meta name="theme-color" content="#c8ecbf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#163a22" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Meal prep">
@@ -16,11 +17,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#13110d);--ink:light-dark(#1d1a14,#f3eee4);--muted:light-dark(#6b6457,#aaa194);
---sun:light-dark(#f4b51d,#3d2d07);--sunink:light-dark(#1d1a14,#f8e6b8);--sun2:light-dark(#ffd769,#56410d);
---tom:light-dark(#d4361f,#ff6c50);--card:light-dark(#f7f6f2,#1c1a15);--line:light-dark(#e6e1d6,#2f2b23);
---cP:light-dark(#d4361f,#ff6c50);--cC:light-dark(#d99a00,#f2b62b);--cF:light-dark(#5f7a1f,#9dbb4c);
---field:light-dark(#ffffff,#0f0e0b)}
+--bg:light-dark(#fbfdf9,#0e1510);--ink:light-dark(#14281b,#e6f2e4);--muted:light-dark(#5b6f60,#93a898);
+--sun:light-dark(#c8ecbf,#163a22);--sunink:light-dark(#0f2e1a,#d9f3d2);--sun2:light-dark(#a9df9c,#1f4d2e);
+--tom:light-dark(#e2553a,#ff7a5c);--card:light-dark(#ffffff,#16211a);--line:light-dark(#dbe8d6,#25362b);
+--cP:light-dark(#e2553a,#ff7a5c);--cC:light-dark(#d59400,#f2b62b);--cF:light-dark(#2f7fc1,#7cb8ec);
+--field:light-dark(#ffffff,#0b110d);--shadow:0 1px 2px rgba(20,60,30,.07),0 4px 14px rgba(20,60,30,.08)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -61,27 +62,28 @@ label{font-size:14px;color:var(--muted);display:block}
 @media(max-width:1000px){.plangrid{grid-template-columns:minmax(0,1fr)}.chat{order:-1}}
 .targets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
 @media(max-width:560px){.targets{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.week{border-top:2px solid var(--ink)}
+.week{border-top:2px solid var(--sun2)}
 .day{display:grid;grid-template-columns:7.5em repeat(4,minmax(0,1fr));gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
 .dayh b{display:block;font-family:"Familjen Grotesk",sans-serif;font-size:18px}
 .dayh span{font-size:13px;color:var(--muted);display:block;line-height:1.35}
-.dm{height:5px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}.dm i{display:block;height:100%;background:var(--cC)}.dm i.over{background:var(--tom)}
-.cell{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:3px;min-height:72px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-weight:500;line-height:1.25}
-.cell.empty{background:none;border-style:dashed;color:var(--muted)}
+.dm{height:5px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}.dm i{display:block;height:100%;background:#4caf50}.dm i.over{background:var(--tom)}
+.cell{box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:3px;min-height:72px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-weight:500;line-height:1.25}
+.cell.empty{background:none;box-shadow:none;border-style:dashed;color:var(--muted)}
+.cell:not(.empty):hover,.rcard:hover{border-color:var(--sun2)}
 .cell .sl{font-size:13px;color:var(--muted);font-weight:500}
 .cell .nm{font-size:14px;font-weight:600}
 .cell .mc{font-size:13px;color:var(--muted)}
 .cell.quick{border-color:var(--cC)}
 .slothead{display:grid;grid-template-columns:7.5em repeat(4,minmax(0,1fr));gap:6px;font-size:13px;color:var(--muted);padding:8px 0 4px}
 @media(max-width:700px){.day{grid-template-columns:repeat(2,minmax(0,1fr))}.dayh{grid-column:1/-1}.slothead{display:none}}
-.chat{background:var(--card);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;position:sticky;top:12px;max-height:calc(100vh - 24px)}
+.chat{box-shadow:var(--shadow);background:var(--card);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;position:sticky;top:12px;max-height:calc(100vh - 24px)}
 @media(max-width:1000px){.chat{position:static;max-height:none}}
 .chat h2{font-size:22px;padding:16px 16px 0}
 .msgs{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;min-height:160px;max-height:60vh}
 @media(min-width:1001px){.msgs{max-height:none}}
 .msg{padding:10px 12px;border-radius:12px;white-space:pre-wrap;font-size:15px;max-width:92%}
 .msg.user{align-self:flex-end;background:var(--tom);color:#fff}
-.msg.assistant{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.msg.assistant{align-self:flex-start;background:color-mix(in srgb,var(--sun) 40%,var(--card));border:1px solid var(--line)}
 .msg .note{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 8px}
 .chips button{min-height:36px;font-size:13px;font-weight:500;padding:0 10px;border-radius:18px;background:var(--bg)}
@@ -90,7 +92,7 @@ label{font-size:14px;color:var(--muted);display:block}
 .staples ul{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
 .staples li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 12px;font-size:14px}
 .rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.rcard{display:block;text-align:left;width:100%;min-height:0;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;font-weight:400;line-height:1.4}
+.rcard{box-shadow:var(--shadow);display:block;text-align:left;width:100%;min-height:0;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;font-weight:400;line-height:1.4}
 .rcard h3{margin-bottom:6px}
 .macros{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}
 .macros b{font-weight:600}
@@ -120,13 +122,13 @@ td input,td select{min-height:40px;padding:6px 8px}
 .mbox span{font-size:13px}
 .shop{columns:2 320px;column-gap:32px}
 .aisle{break-inside:avoid;margin-bottom:24px}
-.aisle h3{border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:4px}
+.aisle h3{border-bottom:2px solid var(--sun2);padding-bottom:6px;margin-bottom:4px}
 .item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .item input{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--tom)}
 .item .amt{margin-left:auto;text-align:right;font-weight:600;white-space:nowrap;padding-left:8px}
 .item.done .nm{text-decoration:line-through;color:var(--muted)}
 .item .for{display:block;font-size:13px;color:var(--muted)}
-.prephead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;background:var(--card);border-radius:16px;padding:20px;margin-bottom:24px}
+.prephead{box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;background:var(--card);border-radius:16px;padding:20px;margin-bottom:24px}
 @media(max-width:700px){.prephead{grid-template-columns:minmax(0,1fr)}}
 .bigt{font:700 clamp(40px,6vw,64px)/1 "Familjen Grotesk",sans-serif}
 .phase{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:16px;margin-bottom:22px}
@@ -139,7 +141,7 @@ td input,td select{min-height:40px;padding:6px 8px}
 .timeline{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:12px 0 4px;background:var(--line)}
 .timeline i{display:block;height:100%;border-right:2px solid var(--card)}
 .port{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.port div{background:var(--card);border-radius:12px;padding:12px 14px}
+.port div{box-shadow:var(--shadow);background:var(--card);border-radius:12px;padding:12px 14px}
 .port b{font:700 28px/1 "Familjen Grotesk",sans-serif;color:var(--tom);margin-right:6px}
  .gate{position:fixed;inset:0;z-index:50;background:var(--sun);color:var(--sunink);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px 16px;overflow-y:auto}
 .gate[hidden]{display:none}
