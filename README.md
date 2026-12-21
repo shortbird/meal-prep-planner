@@ -31,7 +31,7 @@ Server code is kept in `supabase/` for reference. Both the migration and the fun
 
 ## On a phone
 
-Open the site and add it to the home screen: in Safari, Share → Add to Home Screen; in Chrome, the menu → Add to Home screen. It then opens full screen like an app.
+Open the site and tap **Install app** at the top. On Android (Chrome) that installs it directly. On iPhone it shows the steps: in Safari, Share → Add to Home Screen. Once installed it opens full screen like an app. A service worker (`sw.js`) keeps a copy of the app so it opens without a connection, but your data still needs one. When you change `vendor/` or the icons, bump `CACHE` in `sw.js`.
 
 ## Importing from Plan to Eat
 
